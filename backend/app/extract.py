@@ -19,7 +19,8 @@ tax: all GST added together (CGST + SGST + IGST + cess). This one sum you may ad
 other_charges: freight, round off and other adjustments, negative if subtracted.
 total: the final amount payable.
 line_items: one per printed row, in order. quantity: billed quantity, without free units.
-unit_price: rate before tax. amount: the row's taxable value, after discount and before GST."""
+unit_price: the row's rate before tax and before discount.
+amount: the row's taxable value if it prints one, otherwise the amount printed on the row."""
 
 
 def _messages(document: Document) -> list[dict]:

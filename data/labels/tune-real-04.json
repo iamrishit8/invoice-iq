@@ -1,0 +1,36 @@
+{
+  "vendor": "Believe International Pvt Ltd",
+  "invoice_number": "TAX-152068",
+  "invoice_date": "2022-03-09",
+  "currency": "INR",
+  "subtotal": 1065.57,
+  "tax": 151.92,
+  "other_charges": -0.49,
+  "total": 1217.0,
+  "line_items": [
+    {
+      "description": "EUCLIDE M TAB",
+      "quantity": 3,
+      "unit_price": 160.71,
+      "amount": 453.21
+    },
+    {
+      "description": "DULANE 20 TAB",
+      "quantity": 3,
+      "unit_price": 75.0,
+      "amount": 211.5
+    },
+    {
+      "description": "HYDROMAX CT CREAM",
+      "quantity": 1,
+      "unit_price": 189.83,
+      "amount": 178.44
+    },
+    {
+      "description": "KOZILITE H CREAM 20GM",
+      "quantity": 1,
+      "unit_price": 236.62,
+      "amount": 222.42
+    }
+  ]
+}

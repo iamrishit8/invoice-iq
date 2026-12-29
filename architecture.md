@@ -104,7 +104,7 @@ Field meanings:
 - **subtotal** is the taxable value after discounts.
 - **tax** is all GST added together.
 - **other_charges** is everything else, such as freight and rounding. It can be negative. If the invoice doesn't print it, it is null and counts as zero in the total check.
-- **A line item's amount** is its taxable value: after discount, before GST.
+- **A line item's amount** is its taxable value (after discount, before GST) where the row prints one, otherwise the amount the row prints. **Unit price** is the rate before tax and before discount.
 - Any other missing field is stored as null and flagged. It is never guessed.
 
 ## LLM calls

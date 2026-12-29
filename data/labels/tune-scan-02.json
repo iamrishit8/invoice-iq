@@ -1,0 +1,48 @@
+{
+  "vendor": "Bharat Corporation Pvt Ltd",
+  "invoice_number": "GST-1808",
+  "invoice_date": "2026-04-09",
+  "currency": "INR",
+  "subtotal": 98975.75,
+  "tax": 16664.18,
+  "other_charges": 0.07,
+  "total": 115640.0,
+  "line_items": [
+    {
+      "description": "Office Table",
+      "quantity": 5.0,
+      "unit_price": 6748.0,
+      "amount": 33740.0
+    },
+    {
+      "description": "Copper Wire 1.5 sq mm 90m",
+      "quantity": 12.0,
+      "unit_price": 1795.0,
+      "amount": 21540.0
+    },
+    {
+      "description": "Refined Sunflower Oil 15L",
+      "quantity": 1.0,
+      "unit_price": 1932.0,
+      "amount": 1932.0
+    },
+    {
+      "description": "Corrugated Carton Box",
+      "quantity": 50.0,
+      "unit_price": 35.0,
+      "amount": 1750.0
+    },
+    {
+      "description": "Leather Shoes",
+      "quantity": 12.0,
+      "unit_price": 3023.0,
+      "amount": 36276.0
+    },
+    {
+      "description": "Toor Dal",
+      "quantity": 25.0,
+      "unit_price": 149.51,
+      "amount": 3737.75
+    }
+  ]
+}

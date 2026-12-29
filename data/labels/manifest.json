@@ -1,0 +1,282 @@
+[
+  {
+    "id": "tune-scan-01",
+    "set": "tune",
+    "type": "scan",
+    "file": "tune-scan-01.jpg",
+    "source": "images/syn_0_00888.jpg"
+  },
+  {
+    "id": "tune-scan-02",
+    "set": "tune",
+    "type": "scan",
+    "file": "tune-scan-02.jpg",
+    "source": "images/syn_0_01528.jpg"
+  },
+  {
+    "id": "tune-scan-03",
+    "set": "tune",
+    "type": "scan",
+    "file": "tune-scan-03.jpg",
+    "source": "images/syn_0_00734.jpg"
+  },
+  {
+    "id": "tune-pdf-01",
+    "set": "tune",
+    "type": "pdf",
+    "file": "tune-pdf-01.pdf",
+    "source": "images/syn_0_01825.jpg"
+  },
+  {
+    "id": "tune-pdf-02",
+    "set": "tune",
+    "type": "pdf",
+    "file": "tune-pdf-02.pdf",
+    "source": "images/syn_0_01375.png"
+  },
+  {
+    "id": "tune-pdf-03",
+    "set": "tune",
+    "type": "pdf",
+    "file": "tune-pdf-03.pdf",
+    "source": "images/syn_0_00535.jpg"
+  },
+  {
+    "id": "test-scan-01",
+    "set": "test",
+    "type": "scan",
+    "file": "test-scan-01.jpg",
+    "source": "images/syn_0_00454.jpg"
+  },
+  {
+    "id": "test-scan-02",
+    "set": "test",
+    "type": "scan",
+    "file": "test-scan-02.jpg",
+    "source": "images/syn_0_00085.jpg"
+  },
+  {
+    "id": "test-scan-03",
+    "set": "test",
+    "type": "scan",
+    "file": "test-scan-03.jpg",
+    "source": "images/syn_0_01924.jpg"
+  },
+  {
+    "id": "test-scan-04",
+    "set": "test",
+    "type": "scan",
+    "file": "test-scan-04.jpg",
+    "source": "images/syn_0_01845.jpg"
+  },
+  {
+    "id": "test-scan-05",
+    "set": "test",
+    "type": "scan",
+    "file": "test-scan-05.jpg",
+    "source": "images/syn_0_00681.jpg"
+  },
+  {
+    "id": "test-scan-06",
+    "set": "test",
+    "type": "scan",
+    "file": "test-scan-06.jpg",
+    "source": "images/syn_0_00239.jpg"
+  },
+  {
+    "id": "test-scan-07",
+    "set": "test",
+    "type": "scan",
+    "file": "test-scan-07.jpg",
+    "source": "images/syn_0_00333.jpg"
+  },
+  {
+    "id": "test-scan-08",
+    "set": "test",
+    "type": "scan",
+    "file": "test-scan-08.jpg",
+    "source": "images/syn_0_01464.jpg"
+  },
+  {
+    "id": "test-scan-09",
+    "set": "test",
+    "type": "scan",
+    "file": "test-scan-09.jpg",
+    "source": "images/syn_0_01786.jpg"
+  },
+  {
+    "id": "test-scan-10",
+    "set": "test",
+    "type": "scan",
+    "file": "test-scan-10.jpg",
+    "source": "images/syn_0_00731.jpg"
+  },
+  {
+    "id": "test-pdf-01",
+    "set": "test",
+    "type": "pdf",
+    "file": "test-pdf-01.pdf",
+    "source": "images/syn_0_01857.jpg"
+  },
+  {
+    "id": "test-pdf-02",
+    "set": "test",
+    "type": "pdf",
+    "file": "test-pdf-02.pdf",
+    "source": "images/syn_0_01116.jpg"
+  },
+  {
+    "id": "test-pdf-03",
+    "set": "test",
+    "type": "pdf",
+    "file": "test-pdf-03.pdf",
+    "source": "images/syn_0_01227.png"
+  },
+  {
+    "id": "test-pdf-04",
+    "set": "test",
+    "type": "pdf",
+    "file": "test-pdf-04.pdf",
+    "source": "images/syn_0_00877.png"
+  },
+  {
+    "id": "test-pdf-05",
+    "set": "test",
+    "type": "pdf",
+    "file": "test-pdf-05.pdf",
+    "source": "images/syn_0_01526.png"
+  },
+  {
+    "id": "test-pdf-06",
+    "set": "test",
+    "type": "pdf",
+    "file": "test-pdf-06.pdf",
+    "source": "images/syn_0_01585.jpg"
+  },
+  {
+    "id": "test-pdf-07",
+    "set": "test",
+    "type": "pdf",
+    "file": "test-pdf-07.pdf",
+    "source": "images/syn_0_00301.jpg"
+  },
+  {
+    "id": "test-pdf-08",
+    "set": "test",
+    "type": "pdf",
+    "file": "test-pdf-08.pdf",
+    "source": "images/syn_0_01801.png"
+  },
+  {
+    "id": "test-pdf-09",
+    "set": "test",
+    "type": "pdf",
+    "file": "test-pdf-09.pdf",
+    "source": "images/syn_0_00250.jpg"
+  },
+  {
+    "id": "test-pdf-10",
+    "set": "test",
+    "type": "pdf",
+    "file": "test-pdf-10.pdf",
+    "source": "images/syn_0_01032.jpg"
+  },
+  {
+    "id": "tune-real-01",
+    "set": "tune",
+    "type": "real",
+    "file": "tune-real-01.jpg",
+    "source": "images/bill-53.jpg"
+  },
+  {
+    "id": "tune-real-02",
+    "set": "tune",
+    "type": "real",
+    "file": "tune-real-02.jpg",
+    "source": "images/bill-47.jpg"
+  },
+  {
+    "id": "tune-real-03",
+    "set": "tune",
+    "type": "real",
+    "file": "tune-real-03.jpg",
+    "source": "images/bill-07.jpg"
+  },
+  {
+    "id": "tune-real-04",
+    "set": "tune",
+    "type": "real",
+    "file": "tune-real-04.jpg",
+    "source": "images/bill-22.jpg"
+  },
+  {
+    "id": "test-real-01",
+    "set": "test",
+    "type": "real",
+    "file": "test-real-01.jpg",
+    "source": "images/blind-052.jpg"
+  },
+  {
+    "id": "test-real-02",
+    "set": "test",
+    "type": "real",
+    "file": "test-real-02.jpg",
+    "source": "images/blind-021.jpg"
+  },
+  {
+    "id": "test-real-03",
+    "set": "test",
+    "type": "real",
+    "file": "test-real-03.jpg",
+    "source": "images/blind-069.jpg"
+  },
+  {
+    "id": "test-real-04",
+    "set": "test",
+    "type": "real",
+    "file": "test-real-04.jpg",
+    "source": "images/blind-064.jpg"
+  },
+  {
+    "id": "test-real-05",
+    "set": "test",
+    "type": "real",
+    "file": "test-real-05.jpg",
+    "source": "images/blind-087.jpg"
+  },
+  {
+    "id": "test-real-06",
+    "set": "test",
+    "type": "real",
+    "file": "test-real-06.jpg",
+    "source": "images/blind-078.jpg"
+  },
+  {
+    "id": "test-real-07",
+    "set": "test",
+    "type": "real",
+    "file": "test-real-07.jpg",
+    "source": "images/blind-072.jpg"
+  },
+  {
+    "id": "test-real-08",
+    "set": "test",
+    "type": "real",
+    "file": "test-real-08.jpg",
+    "source": "images/blind-079.jpg"
+  },
+  {
+    "id": "test-real-09",
+    "set": "test",
+    "type": "real",
+    "file": "test-real-09.jpg",
+    "source": "images/blind-060.jpg"
+  },
+  {
+    "id": "test-real-10",
+    "set": "test",
+    "type": "real",
+    "file": "test-real-10.jpg",
+    "source": "images/blind-071.jpg"
+  }
+]

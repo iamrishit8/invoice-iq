@@ -1,0 +1,30 @@
+{
+  "vendor": "Lakshmi Suppliers Pvt Ltd",
+  "invoice_number": "INV/25-26/3407",
+  "invoice_date": "2025-07-21",
+  "currency": "INR",
+  "subtotal": 60363.94,
+  "tax": 10865.52,
+  "other_charges": -0.46,
+  "total": 71229.0,
+  "line_items": [
+    {
+      "description": "Housekeeping Services",
+      "quantity": 2.0,
+      "unit_price": 29905.38,
+      "amount": 59810.76
+    },
+    {
+      "description": "Wireless Mouse",
+      "quantity": 1.0,
+      "unit_price": 492.18,
+      "amount": 492.18
+    },
+    {
+      "description": "TMT Steel Bar 12mm",
+      "quantity": 1.0,
+      "unit_price": 61.0,
+      "amount": 61.0
+    }
+  ]
+}

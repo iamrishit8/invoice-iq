@@ -1,0 +1,24 @@
+{
+  "vendor": "Shree Stores",
+  "invoice_number": "INV/25-26/4248",
+  "invoice_date": "2025-11-18",
+  "currency": "INR",
+  "subtotal": 66466.31,
+  "tax": 11345.14,
+  "other_charges": -0.45,
+  "total": 77811.0,
+  "line_items": [
+    {
+      "description": "Laptop 14 inch i5",
+      "quantity": 1.0,
+      "unit_price": 61706.31,
+      "amount": 61706.31
+    },
+    {
+      "description": "Leather Shoes",
+      "quantity": 2.0,
+      "unit_price": 2380.0,
+      "amount": 4760.0
+    }
+  ]
+}

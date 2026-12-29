@@ -1,0 +1,18 @@
+{
+  "vendor": "Navkar Stores Pvt Ltd",
+  "invoice_number": "INV/26-27/4902",
+  "invoice_date": "2026-06-15",
+  "currency": "INR",
+  "subtotal": 33950.0,
+  "tax": 6111.0,
+  "other_charges": 0.0,
+  "total": 40061.0,
+  "line_items": [
+    {
+      "description": "Wireless Mouse",
+      "quantity": 50.0,
+      "unit_price": 679.0,
+      "amount": 33950.0
+    }
+  ]
+}

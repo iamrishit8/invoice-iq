@@ -1,0 +1,30 @@
+{
+  "vendor": "Balaji Corporation",
+  "invoice_number": "202526/03933",
+  "invoice_date": "2026-01-23",
+  "currency": "INR",
+  "subtotal": 203353.0,
+  "tax": 10220.69,
+  "other_charges": 0.31,
+  "total": 213574.0,
+  "line_items": [
+    {
+      "description": "Refined Sunflower Oil 15L",
+      "quantity": 100.0,
+      "unit_price": 1997.0,
+      "amount": 199700.0
+    },
+    {
+      "description": "TMT Steel Bar 12mm",
+      "quantity": 6.0,
+      "unit_price": 68.0,
+      "amount": 408.0
+    },
+    {
+      "description": "Masala Tea 1kg",
+      "quantity": 5.0,
+      "unit_price": 649.0,
+      "amount": 3245.0
+    }
+  ]
+}
