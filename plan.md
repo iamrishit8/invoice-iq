@@ -69,7 +69,7 @@ All invoices come from public datasets, both licensed CC BY 4.0. Sample files an
 Goal: an empty project that runs, with the rules enforced by tooling.
 
 - [x] **0.1 Repo:** `git init`, add the remote, `.gitignore` (covers `.env`, `data/downloads/`, `graphify-out/`), `.env.example` with the default and backup models
-- [ ] **0.2 No Claude attribution:** switch it off in `.claude/settings.json`, and add a `commit-msg` hook that rejects a commit containing a Claude co-author line
+- [x] **0.2 No Claude attribution:** switch it off in `.claude/settings.json`, and add a `commit-msg` hook that rejects a commit containing a Claude co-author line
 - [ ] **0.3 Backend skeleton:** install `uv`; FastAPI app with `GET /health`; pytest and ruff configured
 - [ ] **0.4 Database:** Postgres in Docker Compose; `001_init.sql` creates `invoices`, `line_items` and `llm_calls`
 - [ ] **0.5 Graphify:** `uv tool install graphifyy`, then `graphify claude install --project`, then `graphify hook install`. Add `data/` to `.graphifyignore`. Read what it changed in `CLAUDE.md` and `.claude/settings.json` before committing
