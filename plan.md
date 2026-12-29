@@ -155,7 +155,7 @@ If the prompt changes after the final run, the old number no longer counts and t
 
 Goal: anyone can see it and you can explain it.
 
-- [ ] **5.1 Docker:** Dockerfile for FastAPI, running as a non-root user
+- [x] **5.1 Docker:** Dockerfile for FastAPI, running as a non-root user
 - [ ] **5.2 Deploy:** Neon for Postgres, Render for the API, Vercel for the frontend
 - [ ] **5.3 Demo data:** made-up invoices only, behind an access code so strangers can't use up the quota
 - [ ] **5.4 README:** what it is, the numbers, a diagram, how to run it, known limits, credit to both datasets

@@ -1,0 +1,26 @@
+# Render reads this to create the API service. Values marked sync: false are typed into the
+# dashboard, so no secret or model name is stored here.
+services:
+  - type: web
+    name: invoiceiq-api
+    runtime: docker
+    plan: free
+    rootDir: backend
+    healthCheckPath: /health
+    envVars:
+      - key: OPENROUTER_API_KEY
+        sync: false
+      - key: LLM_DEFAULT_MODEL
+        sync: false
+      - key: LLM_BACKUP_MODELS
+        sync: false
+      - key: DATABASE_URL
+        sync: false
+      - key: DATABASE_READONLY_URL
+        sync: false
+      - key: ACCESS_CODE
+        sync: false
+      - key: FRONTEND_ORIGIN
+        sync: false
+      - key: DAILY_REQUEST_LIMIT
+        value: "40"

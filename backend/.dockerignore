@@ -1,0 +1,8 @@
+# Only what the Dockerfile copies is needed. Above all, keep secrets out of the image.
+*
+!pyproject.toml
+!uv.lock
+!app
+!migrations
+**/__pycache__
+**/.env*

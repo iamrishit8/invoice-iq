@@ -197,6 +197,10 @@ An upload makes 3 requests at most and a chat question 4, counting every attempt
 
 The free models cost $0. A README that says only "$0" tells the reader little, so each call also records `list_price_usd`: what the same tokens would cost on the paid version. The README shows both, clearly labelled.
 
+## Running it in production
+
+`backend/Dockerfile` builds the API image. It runs as a non-root user, applies any new migrations and then starts uvicorn on `$PORT`. `render.yaml` describes the Render service; secrets and model names are typed into Render's dashboard.
+
 ## Measuring accuracy
 
 `uv run python -m evals.run test` sends each invoice through the same file reading and extraction as an upload, on the default model only, and saves one result under `evals/results/<prompt version>/<model>/`. A second run asks only about invoices with no result. Nothing is written to the `invoices` table.
