@@ -139,7 +139,7 @@ Met on 30 Dec in Chrome with a made-up PDF whose total was wrong: it was flagged
 
 Goal: numbers we can defend.
 
-- [ ] **4.1 Scorer:** compares output with the hand-checked values. One wrong field makes the whole invoice wrong. Results are cached, so an interrupted run resumes without repeating calls
+- [x] **4.1 Scorer:** compares output with the hand-checked values. One wrong field makes the whole invoice wrong. Results are cached, so an interrupted run resumes without repeating calls
 - [ ] **4.2 Final run:** freeze the prompt, then run the 30 test invoices once, on the default model only. If backups answered some, the number would describe no single model
 - [ ] **4.3 Report:** strict accuracy, accuracy per field, accuracy per invoice type, median and 95th-percentile latency, tokens and cost
 - [ ] **4.4 Failure review:** read every wrong invoice and list the causes in the README

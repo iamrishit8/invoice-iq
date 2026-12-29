@@ -1,134 +1,132 @@
-"""Runs one set of invoices through the real upload flow and scores the results.
+"""Extracts one set of invoices and reports how many are right.
 
 Usage, from backend/:
-  uv run python -m evals.run tune            # extract what has no saved result, then score
-  uv run python -m evals.run tune --report   # score saved results only, no LLM calls
+  uv run python -m evals.run tune             # extract what has no saved result, then report
+  uv run python -m evals.run tune --report    # report from saved results only, no LLM calls
+  uv run python -m evals.run tune --details   # also list every wrong value
 
-Only the default model is used. Results are saved per prompt version, so an interrupted
-run continues where it stopped.
+Only the default model is used. One result is saved per invoice and prompt version, so an
+interrupted run continues where it stopped.
 """
 
 import argparse
 import asyncio
 import json
-from functools import partial
+from collections.abc import Awaitable, Callable
+from decimal import Decimal
 from pathlib import Path
 
 from app.config import get_settings
-from app.db import create_pool, record_call
-from app.extract import PROMPT_VERSION
-from app.invoices import process_upload
+from app.db import CallRecord, create_pool, record_call
+from app.extract import PROMPT_VERSION, extract
+from app.ingest import ingest
 from app.llm import LLMClient, LLMError, QuotaExhausted, create_api, load_catalog
-from app.schemas import InvoiceFields
-from evals.score import FIELDS, wrong_fields
+from evals.report import build_report, wrong_values
 
 DATA = Path(__file__).resolve().parents[2] / "data"
 RESULTS = Path(__file__).resolve().parent / "results"
 PAUSE_SECONDS = 4  # stays under 20 requests a minute
 
 
-def _result_path(model: str, name: str) -> Path:
-    return RESULTS / PROMPT_VERSION / model.split("/")[-1].removesuffix(":free") / f"{name}.json"
+def results_folder(model: str) -> Path:
+    return RESULTS / PROMPT_VERSION / model.split("/")[-1].removesuffix(":free")
 
 
-async def extract_missing(entries: list[dict], model: str) -> None:
-    settings = get_settings()
-    todo = [e for e in entries if not _result_path(model, e["id"]).exists()]
+def _result(invoice: dict | None, calls: list[CallRecord]) -> dict:
+    """What is saved for one invoice. `invoice` is None when the model's reply was unusable."""
+
+    def money(values: list[Decimal | None]) -> str | None:
+        return None if None in values else str(sum(values))
+
+    return {
+        "invoice": invoice,
+        "failure": None if invoice else calls[-1].status,
+        "latency_ms": sum(c.latency_ms for c in calls),
+        "input_tokens": sum(c.input_tokens or 0 for c in calls),
+        "output_tokens": sum(c.output_tokens or 0 for c in calls),
+        "cost_usd": money([c.cost_usd for c in calls]),
+        "list_price_usd": money([c.list_price_usd for c in calls]),
+    }
+
+
+def _save(path: Path, result: dict) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(result, indent=2) + "\n")
+
+
+async def extract_missing(
+    entries: list[dict],
+    llm: LLMClient,
+    calls: list[CallRecord],
+    folder: Path,
+    downloads: Path,
+    sleep: Callable[[float], Awaitable[None]] = asyncio.sleep,
+) -> None:
+    """`calls` is the list that `llm` appends every attempt to."""
+    todo = [e for e in entries if not (folder / f"{e['id']}.json").exists()]
     if not todo:
         return
-    print(f"extracting {len(todo)} invoices with {model}: {len(todo)} requests")
+    print(f"extracting {len(todo)} invoices with {llm.models[0]}: {len(todo)} requests")
+    for entry in todo:
+        document = ingest((downloads / entry["file"]).read_bytes())
+        calls.clear()
+        try:
+            reply = await extract(llm, document, purpose="eval")
+            invoice = reply.value.model_dump(mode="json")
+        except QuotaExhausted as error:
+            print(error)
+            return
+        except LLMError as error:
+            # An unusable reply is the model's answer, and asking again until one works would
+            # flatter it. A busy or unreachable host never answered, so that one can be retried.
+            if not calls or calls[-1].status != "invalid_reply":
+                print(f"{entry['id']}: no answer ({error}) Run again to retry.")
+                await sleep(PAUSE_SECONDS * 5)
+                continue
+            invoice = None
+        result = _result(invoice, calls)
+        _save(folder / f"{entry['id']}.json", result)
+        print(
+            f"{entry['id']}: {result['failure'] or 'saved'}, {result['latency_ms']} ms, "
+            f"{result['input_tokens']} in, {result['output_tokens']} out"
+        )
+        await sleep(PAUSE_SECONDS)
+
+
+async def run(entries: list[dict], model: str) -> None:
+    settings = get_settings()
+    calls: list[CallRecord] = []
     async with create_pool(settings.database_url) as pool:
+
+        async def record(call: CallRecord) -> int:
+            calls.append(call)
+            return await record_call(pool, call)
+
         llm = LLMClient(
-            [model],
+            [model],  # no backups: a mixed run would describe no single model
             await load_catalog([model]),
             create_api(settings.openrouter_api_key.get_secret_value()),
-            partial(record_call, pool),
+            record,
         )
-        for entry in todo:
-            data = (DATA / "downloads" / entry["file"]).read_bytes()
-            try:
-                invoice, created = await process_upload(pool, llm, data, purpose="eval")
-                if not created:  # saved by an earlier prompt version: extract again
-                    async with pool.connection() as conn:
-                        await conn.execute("DELETE FROM invoices WHERE id = %s", (invoice.id,))
-                    invoice, _ = await process_upload(pool, llm, data, purpose="eval")
-            except QuotaExhausted as error:
-                print(error)
-                return
-            except LLMError:
-                print(f"{entry['id']}: no answer, run again to retry")
-                llm = LLMClient([model], llm.catalog, llm._api, partial(record_call, pool))
-                await asyncio.sleep(PAUSE_SECONDS * 5)
-                continue
-            async with pool.connection() as conn:
-                cursor = await conn.execute(
-                    "SELECT sum(latency_ms), sum(input_tokens), sum(output_tokens), "
-                    "sum(cost_usd), sum(list_price_usd) FROM llm_calls WHERE invoice_id = %s",
-                    (invoice.id,),
-                )
-                latency, tokens_in, tokens_out, cost, list_price = await cursor.fetchone()
-            path = _result_path(model, entry["id"])
-            path.parent.mkdir(parents=True, exist_ok=True)
-            result = {
-                "invoice": invoice.model_dump(mode="json", include=set(InvoiceFields.model_fields)),
-                "latency_ms": latency,
-                "input_tokens": tokens_in,
-                "output_tokens": tokens_out,
-                "cost_usd": str(cost),
-                "list_price_usd": str(list_price),
-            }
-            path.write_text(json.dumps(result, indent=2) + "\n")
-            print(f"{entry['id']}: {latency} ms, {tokens_in} in, {tokens_out} out")
-            await asyncio.sleep(PAUSE_SECONDS)
-
-
-def report(entries: list[dict], model: str) -> None:
-    per_field = dict.fromkeys(FIELDS, 0)
-    by_type: dict[str, list[int]] = {}
-    scored = 0
-    for entry in entries:
-        path = _result_path(model, entry["id"])
-        if not path.exists():
-            continue
-        result = json.loads(path.read_text())
-        correct = InvoiceFields.model_validate_json(
-            (DATA / "labels" / f"{entry['id']}.json").read_text()
-        )
-        predicted = InvoiceFields.model_validate(result["invoice"])
-        wrong = wrong_fields(predicted, correct)
-        scored += 1
-        for field in FIELDS:
-            per_field[field] += field not in wrong
-        counts = by_type.setdefault(entry["type"], [0, 0])
-        counts[0] += not wrong
-        counts[1] += 1
-        for field in wrong:
-            shown = predicted.model_dump(mode="json")[field]
-            expected = correct.model_dump(mode="json")[field]
-            print(
-                f"  {entry['id']} {field}: got {shown}\n  {'':>{len(entry['id'])}} want {expected}"
-            )
-    if not scored:
-        print("no results yet")
-        return
-    exact = sum(right for right, _ in by_type.values())
-    print(f"\n{PROMPT_VERSION}, {model}: {exact}/{scored} invoices fully correct")
-    print("by type:", ", ".join(f"{k} {r}/{n}" for k, (r, n) in by_type.items()))
-    print("by field:", ", ".join(f"{k} {v}/{scored}" for k, v in per_field.items()))
+        await extract_missing(entries, llm, calls, results_folder(model), DATA / "downloads")
 
 
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("set", choices=["tune", "test"])
-    parser.add_argument("--report", action="store_true", help="score saved results only")
+    parser.add_argument("--report", action="store_true", help="use saved results only")
+    parser.add_argument("--details", action="store_true", help="list every wrong value")
     args = parser.parse_args()
 
     manifest = json.loads((DATA / "labels" / "manifest.json").read_text())
     entries = [e for e in manifest if e["set"] == args.set]
     model = get_settings().llm_default_model
     if not args.report:
-        asyncio.run(extract_missing(entries, model))
-    report(entries, model)
+        asyncio.run(run(entries, model))
+    folder, labels = results_folder(model), DATA / "labels"
+    print(f"\n{build_report(entries, folder, labels, PROMPT_VERSION, model)}")
+    if args.details:
+        print(f"\n{wrong_values(entries, folder, labels)}")
 
 
 if __name__ == "__main__":

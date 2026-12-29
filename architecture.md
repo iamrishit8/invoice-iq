@@ -194,6 +194,12 @@ An upload makes 3 requests at most and a chat question 4, counting every attempt
 
 The free models cost $0. A README that says only "$0" tells the reader little, so each call also records `list_price_usd`: what the same tokens would cost on the paid version. The README shows both, clearly labelled.
 
+## Measuring accuracy
+
+`uv run python -m evals.run test` sends each invoice through the same file reading and extraction as an upload, on the default model only, and saves one result under `evals/results/<prompt version>/<model>/`. A second run asks only about invoices with no result. Nothing is written to the `invoices` table.
+
+`--report` rebuilds the report from those files with no LLM calls: strict accuracy, per field, per type, latency, tokens and cost. An unusable reply is saved as a failure and scores every field wrong (D-18).
+
 ## Security
 
 | Risk | Defence |

@@ -107,3 +107,9 @@ Each entry says what we chose, why, and what we gave up. Newest at the bottom. D
 
 **Why:** every page shows live data from FastAPI behind a code that only the browser has, so there is nothing for Next.js to fetch or cache. The new-project template switched on `cacheComponents` and `partialPrefetching`, which add rules and give nothing here.
 **Gave up:** server rendering of the data.
+
+### D-18: An unusable reply counts as wrong, a missing reply is retried
+*Accepted, 30 Dec 2026*
+
+**Why:** in an accuracy run, a reply that fails validation or is cut off is what the model did with that invoice. Asking again until one passes would raise the score. A 429, a 503 or a timeout is the host failing before the model answered, so a rerun asks again. A report with any invoice missing is marked incomplete.
+**Gave up:** the second try that the app itself gives through its backups, so the app may do better than the reported number. Latency counts only the attempts of the run that saved the result.
