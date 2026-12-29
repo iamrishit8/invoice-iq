@@ -27,7 +27,8 @@ backend/
     schemas.py       Pydantic models
     ingest.py        file checks, hashing, PDF text, image shrinking
     llm.py           the only file that talks to OpenRouter
-    extract.py       extraction prompt and flow
+    extract.py       extraction prompt and call
+    invoices.py      upload flow, saving, reading, correcting
     checks.py        total check, duplicate check
     tools.py         chat tools and their SQL
     chat.py          tool loop

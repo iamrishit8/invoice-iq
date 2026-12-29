@@ -1,8 +1,91 @@
-from fastapi import FastAPI
+from contextlib import asynccontextmanager
+from functools import partial
+from typing import Annotated, Literal
+from uuid import UUID
 
-app = FastAPI(title="InvoiceIQ")
+from fastapi import Depends, FastAPI, HTTPException, Query, Request, Response, UploadFile
+from fastapi.responses import JSONResponse
+from psycopg_pool import AsyncConnectionPool
+
+from app import invoices
+from app.config import Settings, get_settings
+from app.db import create_pool, record_call
+from app.ingest import MAX_BYTES, BadFile
+from app.llm import LLMClient, LLMError, QuotaExhausted, create_api, load_catalog
 
 
-@app.get("/health")
-async def health() -> dict[str, str]:
-    return {"status": "ok"}
+def create_app(settings: Settings | None = None, llm: LLMClient | None = None) -> FastAPI:
+    """Tests pass their own settings and a fake LLM client."""
+
+    @asynccontextmanager
+    async def lifespan(app: FastAPI):
+        config = settings or get_settings()
+        async with create_pool(config.database_url) as pool:
+            app.state.pool = pool
+            app.state.llm = llm or LLMClient(
+                config.llm_models,
+                await load_catalog(config.llm_models),
+                create_api(config.openrouter_api_key.get_secret_value()),
+                partial(record_call, pool),
+            )
+            yield
+
+    app = FastAPI(title="InvoiceIQ", lifespan=lifespan)
+
+    @app.exception_handler(BadFile)
+    async def bad_file(_: Request, error: BadFile) -> JSONResponse:
+        return JSONResponse({"detail": str(error)}, status_code=400)
+
+    @app.exception_handler(LLMError)
+    async def llm_error(_: Request, error: LLMError) -> JSONResponse:
+        status = 429 if isinstance(error, QuotaExhausted) else 502
+        return JSONResponse({"detail": str(error)}, status_code=status)
+
+    @app.get("/health")
+    async def health() -> dict[str, str]:
+        return {"status": "ok"}
+
+    def get_pool(request: Request) -> AsyncConnectionPool:
+        return request.app.state.pool
+
+    Pool = Annotated[AsyncConnectionPool, Depends(get_pool)]
+
+    @app.post("/invoices", status_code=201)
+    async def upload_invoice(
+        file: UploadFile, request: Request, response: Response, pool: Pool
+    ) -> invoices.InvoiceOut:
+        # One byte over the limit is enough to know it is too large.
+        data = await file.read(MAX_BYTES + 1)
+        invoice, created = await invoices.process_upload(pool, request.app.state.llm, data)
+        if not created:
+            response.status_code = 200
+        return invoice
+
+    @app.get("/invoices")
+    async def list_invoices(
+        pool: Pool,
+        status: Literal["ok", "needs_review", "reviewed"] | None = None,
+        limit: Annotated[int, Query(ge=1, le=200)] = 50,
+    ) -> list[invoices.InvoiceSummary]:
+        return await invoices.list_invoices(pool, status, limit)
+
+    @app.get("/invoices/{invoice_id}")
+    async def get_invoice(invoice_id: UUID, pool: Pool) -> invoices.InvoiceOut:
+        invoice = await invoices.get_invoice(pool, invoice_id)
+        if invoice is None:
+            raise HTTPException(404, "Invoice not found.")
+        return invoice
+
+    @app.patch("/invoices/{invoice_id}")
+    async def update_invoice(
+        invoice_id: UUID, update: invoices.InvoiceUpdate, pool: Pool
+    ) -> invoices.InvoiceOut:
+        invoice = await invoices.update_invoice(pool, invoice_id, update)
+        if invoice is None:
+            raise HTTPException(404, "Invoice not found.")
+        return invoice
+
+    return app
+
+
+app = create_app()

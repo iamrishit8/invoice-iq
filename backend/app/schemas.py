@@ -9,6 +9,7 @@ from pydantic import (
     BeforeValidator,
     Field,
     WithJsonSchema,
+    field_validator,
     model_validator,
 )
 
@@ -51,8 +52,8 @@ class LineItem(BaseModel):
     amount: Money = None
 
 
-class InvoiceExtraction(BaseModel):
-    """What the model must return. Field meanings are explained in the extraction prompt."""
+class InvoiceFields(BaseModel):
+    """The fields of an invoice, as extracted or as stored."""
 
     vendor: str | None = None
     invoice_number: str | None = None
@@ -64,12 +65,21 @@ class InvoiceExtraction(BaseModel):
     total: Money = None
     line_items: list[LineItem] = Field(default_factory=list, max_length=200)
 
+    @field_validator("currency")
+    @classmethod
+    def currency_code(cls, value: str | None) -> str | None:
+        if not value:
+            return None
+        code = value.strip().upper()
+        code = "INR" if code in {"₹", "RS", "RS.", "RUPEES"} else code
+        return code if len(code) == 3 and code.isalpha() else None
+
+
+class InvoiceExtraction(InvoiceFields):
+    """What the model must return. Field meanings are explained in the extraction prompt."""
+
     @model_validator(mode="after")
-    def tidy_and_reject_empty(self) -> "InvoiceExtraction":
-        if self.currency:
-            code = self.currency.strip().upper()
-            code = "INR" if code in {"₹", "RS", "RS.", "RUPEES"} else code
-            self.currency = code if len(code) == 3 and code.isalpha() else None
+    def reject_empty(self) -> "InvoiceExtraction":
         if self.vendor is None and self.total is None and not self.line_items:
             raise ValueError("reply contains no invoice data")
         return self

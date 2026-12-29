@@ -31,7 +31,7 @@ Upload a GST invoice, an LLM extracts it into Postgres, then ask questions in a 
 
 The free quota is 50 requests a day for the whole account, resetting at 05:30 IST. Backup models share it. Requests are scarcer than tokens, and `plan.md` has the budget for each day.
 
-- Tests always use the mocked model. No test may touch the network.
+- Tests always use the mocked model. No test may leave this machine. Database tests use a local `invoiceiq_test` database, so start Postgres first.
 - Before running anything that makes more than 5 real requests, say how many it will make and ask.
 - Check what is left with `GET https://openrouter.ai/api/v1/key`, field `free_model_daily_requests`. Read the key from the environment and don't print it.
 - Accuracy runs use the default model only, with backups switched off.
