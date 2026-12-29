@@ -1,0 +1,24 @@
+{
+  "vendor": "Shree Pharmacy",
+  "invoice_number": "D-13711",
+  "invoice_date": "2022-02-02",
+  "currency": "INR",
+  "subtotal": 269.95,
+  "tax": 32.4,
+  "other_charges": -0.35,
+  "total": 302.0,
+  "line_items": [
+    {
+      "description": "CTD T 12.5/40 TAB",
+      "quantity": 1,
+      "unit_price": 138.27,
+      "amount": 128.59
+    },
+    {
+      "description": "CTD T 12.5/40 TAB",
+      "quantity": 1,
+      "unit_price": 152.0,
+      "amount": 141.36
+    }
+  ]
+}

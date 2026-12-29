@@ -1,0 +1,18 @@
+{
+  "vendor": "Shanti Distributors",
+  "invoice_number": "SA-8666",
+  "invoice_date": "2022-06-09",
+  "currency": "INR",
+  "subtotal": 1322.22,
+  "tax": 238.0,
+  "other_charges": -0.22,
+  "total": 1560.0,
+  "line_items": [
+    {
+      "description": "NERVE Q 10",
+      "quantity": 10,
+      "unit_price": 134.92,
+      "amount": 1322.22
+    }
+  ]
+}

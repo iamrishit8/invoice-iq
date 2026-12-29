@@ -1,0 +1,48 @@
+{
+  "vendor": "Believe International Limited",
+  "invoice_number": "TAX-190270",
+  "invoice_date": "2023-03-31",
+  "currency": "INR",
+  "subtotal": 792.64,
+  "tax": 95.12,
+  "other_charges": 0.24,
+  "total": 888.0,
+  "line_items": [
+    {
+      "description": "ITASPOR SB CAP",
+      "quantity": 3,
+      "unit_price": 85.71,
+      "amount": 236.88
+    },
+    {
+      "description": "LLCOL CREAM 50GM",
+      "quantity": 1,
+      "unit_price": 128.57,
+      "amount": 119.7
+    },
+    {
+      "description": "MPROL AM TAB",
+      "quantity": 3,
+      "unit_price": 28.57,
+      "amount": 79.8
+    },
+    {
+      "description": "L DIO 1 TAB",
+      "quantity": 6,
+      "unit_price": 7.82,
+      "amount": 43.68
+    },
+    {
+      "description": "SEBIFIN TAB",
+      "quantity": 1,
+      "unit_price": 309.29,
+      "amount": 284.92
+    },
+    {
+      "description": "LEVOCETRIZEN 5 TAB",
+      "quantity": 6,
+      "unit_price": 5.0,
+      "amount": 27.66
+    }
+  ]
+}

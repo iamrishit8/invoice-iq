@@ -1,0 +1,36 @@
+{
+  "vendor": "Sarjan Medical Stores",
+  "invoice_number": "18984",
+  "invoice_date": "2021-10-05",
+  "currency": "INR",
+  "subtotal": 3905.65,
+  "tax": 481.78,
+  "other_charges": 0.0,
+  "total": 4387.0,
+  "line_items": [
+    {
+      "description": "MECOMEX TAB",
+      "quantity": 50,
+      "unit_price": 70.75,
+      "amount": 3466.75
+    },
+    {
+      "description": "PRUGO 25MG TAB 15'S",
+      "quantity": 4,
+      "unit_price": 46.64,
+      "amount": 182.83
+    },
+    {
+      "description": "PRUGO 25MG TAB 15'S",
+      "quantity": 1,
+      "unit_price": 38.58,
+      "amount": 37.81
+    },
+    {
+      "description": "PRUGO LOTION",
+      "quantity": 1,
+      "unit_price": 222.71,
+      "amount": 218.26
+    }
+  ]
+}

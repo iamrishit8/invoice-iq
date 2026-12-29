@@ -1,0 +1,18 @@
+{
+  "vendor": "Aarchi Distributor",
+  "invoice_number": "T-42758",
+  "invoice_date": "2022-10-07",
+  "currency": "INR",
+  "subtotal": 312.76,
+  "tax": 37.54,
+  "other_charges": 0.0,
+  "total": 350.0,
+  "line_items": [
+    {
+      "description": "MERO O 200 TAB",
+      "quantity": 1,
+      "unit_price": 329.22,
+      "amount": 312.76
+    }
+  ]
+}

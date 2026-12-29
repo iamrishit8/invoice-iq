@@ -1,0 +1,24 @@
+{
+  "vendor": "Pharma Distributors",
+  "invoice_number": "90202",
+  "invoice_date": "2022-10-20",
+  "currency": "INR",
+  "subtotal": 2156.0,
+  "tax": 258.72,
+  "other_charges": 0.0,
+  "total": 2415.0,
+  "line_items": [
+    {
+      "description": "CEFIZA-200 TAB",
+      "quantity": 20,
+      "unit_price": 85.0,
+      "amount": 1666.0
+    },
+    {
+      "description": "ZYCOF-X SYP",
+      "quantity": 10,
+      "unit_price": 50.0,
+      "amount": 490.0
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "vendor": "Radhakrishna Distributors",
+  "invoice_number": "84096",
+  "invoice_date": "2022-03-14",
+  "currency": "INR",
+  "subtotal": 835.78,
+  "tax": 100.3,
+  "other_charges": 0.0,
+  "total": 936.0,
+  "line_items": [
+    {
+      "description": "ZITHROX-250 TAB",
+      "quantity": 12,
+      "unit_price": 71.07,
+      "amount": 835.78
+    }
+  ]
+}
