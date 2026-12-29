@@ -126,7 +126,7 @@ Goal: the whole product works in a browser.
 - [x] **3.1 Skeleton:** Next.js, TypeScript, access-code entry
 - [x] **3.2 Upload page:** drop a file, see the extracted fields and any review flag
 - [x] **3.3 Invoice list:** table with a `needs_review` filter, plus a form to correct flagged fields
-- [ ] **3.4 Chat page:** `useChat` pointed at FastAPI, showing which tool ran
+- [x] **3.4 Chat page:** `useChat` pointed at FastAPI, showing which tool ran
 - [ ] **3.5 Calls page:** tokens, cost and latency per call, and requests left today
 
 **Done when:** upload, correct and ask all work in the browser against the local backend.

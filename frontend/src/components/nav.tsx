@@ -8,6 +8,7 @@ import { accessCode } from "@/lib/access-code";
 const LINKS = [
   { href: "/", label: "Upload" },
   { href: "/invoices", label: "Invoices" },
+  { href: "/chat", label: "Chat" },
 ];
 
 export function Nav() {
