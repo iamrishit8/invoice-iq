@@ -1,6 +1,6 @@
 # InvoiceIQ: architecture
 
-This is the design doc, written before the code. **Status: Phases 0 and 1 built (upload, extraction, checks, invoice API). Phase 2 (chat) is built. Phase 3 (frontend) is in progress; deployment is planned.** Update it in the same commit as any change that makes it wrong.
+This is the design doc, written before the code. **Status: Phases 0 and 1 built (upload, extraction, checks, invoice API). Phase 2 (chat) is built. Phase 3 (frontend) is built; deployment is planned.** Update it in the same commit as any change that makes it wrong.
 
 ## Overview
 

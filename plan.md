@@ -131,6 +131,8 @@ Goal: the whole product works in a browser.
 
 **Done when:** upload, correct and ask all work in the browser against the local backend.
 
+Met on 30 Dec in Chrome with a made-up PDF whose total was wrong: it was flagged, corrected to ₹1,416.00, and the chat's answer matched SQL.
+
 **Explain back:** why SSE here and not WebSockets?
 
 ## Phase 4: Accuracy and hardening
