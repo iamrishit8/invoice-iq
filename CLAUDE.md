@@ -42,19 +42,22 @@ The free quota is 50 requests a day for the whole account, resetting at 05:30 IS
 
 ## Graphify
 
-Use the graph before searching or opening many files:
+`graphify-out/` holds a knowledge graph of the code. Use it before searching or opening many files:
 
 ```bash
-graphify query "how does an upload reach the database?"
+graphify query "how does an upload reach the database?"   # broad question
+graphify def extract_invoice         # where something is defined
+graphify callers migrate             # also: callees, importers, tests, outline
 graphify explain "extract_invoice"
 graphify path "upload_invoice" "llm_calls"
-graphify update .                    # refresh after changes
+graphify update .                    # refresh after changes, no model calls
 graphify extract . --code-only       # full rebuild, no model calls
 ```
 
 - Always read the actual code before editing it. The graph shows where to look, and edges marked `INFERRED` can be wrong.
-- Never run it over `data/`.
+- Never run it over `data/`, and never without `--code-only` when extracting: documents would be sent to a model.
 - Open `graphify-out/graph.html` to explore the code visually.
+- Set up a new clone with `uv tool install "graphifyy[sql]"`, `graphify install --project` and `graphify hook install`.
 - If the graph isn't built yet, search normally.
 
 ## Teaching while building
@@ -67,6 +70,8 @@ Rishit knows Next.js, Postgres and GST. Python, FastAPI, Pydantic, tool calling,
 - At the end of a phase, ask its "Explain back" question and wait for an answer.
 
 ## Commands
+
+Once per clone: `ln -sf ../../scripts/git-hooks/commit-msg .git/hooks/commit-msg`
 
 These work once Phase 0 (backend) and Phase 3 (frontend) are done. Correct them if they change.
 

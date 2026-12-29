@@ -1,6 +1,6 @@
 # InvoiceIQ: architecture
 
-This is the design doc, written before the code. **Status: planned, nothing built yet.** Update it in the same commit as any change that makes it wrong.
+This is the design doc, written before the code. **Status: Phase 0 built (health check, database schema, migration runner). The rest is planned.** Update it in the same commit as any change that makes it wrong.
 
 ## Overview
 
