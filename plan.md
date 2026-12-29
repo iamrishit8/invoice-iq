@@ -85,8 +85,8 @@ Goal: a PDF or photo goes in, and a checked invoice comes out in Postgres.
 - [x] **1.1 Schema:** Pydantic models for the invoice and its line items. Money is `Decimal`, never `float`
 - [x] **1.2 File reading:** check type and size, hash the file, pull text from digital PDFs, turn scans and photos into shrunken images
 - [x] **1.3 LLM client:** one `llm.py` that every call goes through. Default model first, then the backups, both read from the env file. Refuses to start if any model isn't `:free`. Writes one `llm_calls` row per attempt
-- [ ] **1.4 Extraction:** short fixed prompt, structured output, reasoning switched off, Pydantic validation
-- [ ] **1.5 Checks:** subtotal + tax + other charges must equal the total within ₹1. A mismatch or a likely duplicate marks the invoice `needs_review`
+- [x] **1.4 Extraction:** short fixed prompt, structured output, reasoning switched off, Pydantic validation
+- [x] **1.5 Checks:** subtotal + tax + other charges must equal the total within ₹1. A mismatch or a likely duplicate marks the invoice `needs_review`
 - [ ] **1.6 API:** `POST /invoices`, `GET /invoices`, `GET /invoices/{id}`, `PATCH /invoices/{id}`. Uploading the same file again returns the saved result with no LLM call
 - [ ] **1.7 Invoice data:** a script downloads the chosen invoices at a fixed dataset version and generates the PDFs. Claude drafts values for the real ones and Rishit checks them
 - [ ] **1.8 Tuning run:** score the 10 tuning invoices, fix the prompt, record the result
