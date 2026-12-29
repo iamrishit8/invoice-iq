@@ -124,7 +124,7 @@ Met on 29 Dec with a vendor that is in the data: "How much did we pay Sri Enterp
 Goal: the whole product works in a browser.
 
 - [x] **3.1 Skeleton:** Next.js, TypeScript, access-code entry
-- [ ] **3.2 Upload page:** drop a file, see the extracted fields and any review flag
+- [x] **3.2 Upload page:** drop a file, see the extracted fields and any review flag
 - [ ] **3.3 Invoice list:** table with a `needs_review` filter, plus a form to correct flagged fields
 - [ ] **3.4 Chat page:** `useChat` pointed at FastAPI, showing which tool ran
 - [ ] **3.5 Calls page:** tokens, cost and latency per call, and requests left today

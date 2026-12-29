@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 
 import { accessCode } from "@/lib/access-code";
 
-const LINKS = [{ href: "/", label: "Home" }];
+const LINKS = [{ href: "/", label: "Upload" }];
 
 export function Nav() {
   const pathname = usePathname();
