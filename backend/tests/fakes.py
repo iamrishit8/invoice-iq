@@ -71,7 +71,13 @@ class FakeAPI:
     def __init__(self, *outcomes) -> None:
         self.outcomes = list(outcomes)
         self.requests: list[dict] = []
+        self.key_reply: dict | Exception = {"data": {}}
         self.chat = SimpleNamespace(completions=SimpleNamespace(create=self._create))
+
+    async def get(self, path: str, **_):
+        if isinstance(self.key_reply, Exception):
+            raise self.key_reply
+        return httpx.Response(200, json=self.key_reply)
 
     async def _create(self, **request):
         self.requests.append(request)

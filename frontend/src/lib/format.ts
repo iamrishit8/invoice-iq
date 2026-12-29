@@ -27,3 +27,13 @@ export function describeReason(reason: string): string {
   }
   return REASONS[reason] ?? reason;
 }
+
+/** Call costs are fractions of a cent, so they need more decimals than invoice money. */
+export function formatCost(value: string | null): string {
+  if (value === null) return EMPTY;
+  return new Intl.NumberFormat("en-US", {
+    style: "currency",
+    currency: "USD",
+    maximumFractionDigits: 6,
+  }).format(value as `${number}`);
+}

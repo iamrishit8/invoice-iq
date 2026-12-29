@@ -10,7 +10,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, StreamingResponse
 from psycopg_pool import AsyncConnectionPool
 
-from app import invoices
+from app import calls, invoices
 from app.access import HEADER, RequireAccessCode
 from app.chat import ChatRequest, run_chat
 from app.config import Settings, get_settings
@@ -74,6 +74,13 @@ def create_app(settings: Settings | None = None, llm: LLMClient | None = None) -
         return request.app.state.pool
 
     Pool = Annotated[AsyncConnectionPool, Depends(get_pool)]
+
+    @app.get("/calls")
+    async def list_calls(
+        request: Request, pool: Pool, limit: Annotated[int, Query(ge=1, le=200)] = 100
+    ) -> calls.CallLog:
+        quota = await request.app.state.llm.daily_quota()
+        return calls.CallLog(calls=await calls.list_calls(pool, limit), quota=quota)
 
     @app.post("/chat")
     async def chat(body: ChatRequest, request: Request) -> StreamingResponse:

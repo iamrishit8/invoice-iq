@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { describeReason, formatMoney, formatNumber } from "./format.ts";
+import { describeReason, formatCost, formatMoney, formatNumber } from "./format.ts";
 
 test("money is grouped the Indian way", () => {
   assert.equal(formatMoney("123456.50", "INR"), "₹1,23,456.50");
@@ -24,4 +24,10 @@ test("trailing zeros are dropped from quantities", () => {
 test("review reasons read as sentences", () => {
   assert.equal(describeReason("missing_invoice_date"), "Missing invoice date");
   assert.match(describeReason("total_mismatch"), /does not match the total/);
+});
+
+test("a zero cost from the database reads as zero", () => {
+  // numeric(12, 8) zero arrives as "0E-8".
+  assert.equal(formatCost("0E-8"), "$0.00");
+  assert.equal(formatCost("0.000123"), "$0.000123");
 });

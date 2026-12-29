@@ -9,6 +9,7 @@ const LINKS = [
   { href: "/", label: "Upload" },
   { href: "/invoices", label: "Invoices" },
   { href: "/chat", label: "Chat" },
+  { href: "/calls", label: "Calls" },
 ];
 
 export function Nav() {

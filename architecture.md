@@ -32,6 +32,7 @@ backend/
     invoices.py      upload flow, saving, reading, correcting
     checks.py        total check, duplicate check
     tools.py         chat tools and their SQL
+    calls.py         reading the call log
     chat.py          tool loop
     stream.py        SSE events in the AI SDK's format
   migrations/        numbered .sql files
@@ -116,6 +117,18 @@ Field meanings:
 - **other_charges** is everything else, such as freight and rounding. It can be negative. If the invoice doesn't print it, it is null and counts as zero in the total check.
 - **A line item's amount** is its taxable value (after discount, before GST) where the row prints one, otherwise the amount the row prints. **Unit price** is the rate before tax and before discount.
 - Any other missing field is stored as null and flagged. It is never guessed.
+
+## Frontend
+
+| Page | What it does |
+|---|---|
+| `/` | Uploads a file and shows the extracted fields and review flags |
+| `/invoices` | Lists invoices, filtered by status |
+| `/invoices/[id]` | Shows one invoice with a correction form that sends only the changed fields |
+| `/chat` | `useChat` reading the stream from `POST /chat`, showing each tool's arguments and result. Answers are plain text |
+| `/calls` | The last 100 rows of `llm_calls` and the free requests left today |
+
+Money and quantities stay strings from the API to the screen and back, so JavaScript never holds them as floats. `GET /calls` asks OpenRouter's key endpoint for the quota through `llm.py`. That is not a model request.
 
 ## LLM calls
 

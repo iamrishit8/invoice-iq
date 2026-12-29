@@ -128,6 +128,14 @@ class LLMClient:
         self._sleep = sleep
         self._resting_until: dict[str, float] = {}
 
+    async def daily_quota(self) -> dict | None:
+        """Today's free requests: used, limit and remaining. Asking is not itself a request."""
+        try:
+            response = await self._api.get("/key", cast_to=httpx.Response)
+            return response.json()["data"]["free_model_daily_requests"]
+        except (APIError, httpx.HTTPError, KeyError, ValueError):
+            return None
+
     def _info(self, model: str) -> ModelInfo:
         return self.catalog.get(model, ModelInfo())
 
