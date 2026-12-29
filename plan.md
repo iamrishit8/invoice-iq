@@ -82,7 +82,7 @@ Goal: an empty project that runs, with the rules enforced by tooling.
 
 Goal: a PDF or photo goes in, and a checked invoice comes out in Postgres.
 
-- [ ] **1.1 Schema:** Pydantic models for the invoice and its line items. Money is `Decimal`, never `float`
+- [x] **1.1 Schema:** Pydantic models for the invoice and its line items. Money is `Decimal`, never `float`
 - [ ] **1.2 File reading:** check type and size, hash the file, pull text from digital PDFs, turn scans and photos into shrunken images
 - [ ] **1.3 LLM client:** one `llm.py` that every call goes through. Default model first, then the backups, both read from the env file. Refuses to start if any model isn't `:free`. Writes one `llm_calls` row per attempt
 - [ ] **1.4 Extraction:** short fixed prompt, structured output, reasoning switched off, Pydantic validation
