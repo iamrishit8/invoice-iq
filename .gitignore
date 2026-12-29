@@ -1,0 +1,21 @@
+# secrets
+.env
+.env.*
+!.env.example
+
+# invoice files fetched by script: real ones show phone numbers and tax IDs
+data/downloads/
+
+# generated
+graphify-out/
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+node_modules/
+.next/
+
+# local tooling
+.claude/settings.local.json
+.DS_Store

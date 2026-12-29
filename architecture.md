@@ -1,0 +1,183 @@
+# InvoiceIQ: architecture
+
+This is the design doc, written before the code. **Status: planned, nothing built yet.** Update it in the same commit as any change that makes it wrong.
+
+## Overview
+
+```mermaid
+flowchart LR
+    B[Browser: Next.js + useChat] -->|upload, list, correct| A[FastAPI]
+    B -->|question| A
+    A -->|SSE stream| B
+    A --> P[(Postgres)]
+    A -->|llm.py only| O[OpenRouter]
+```
+
+FastAPI owns all logic, the database and the OpenRouter key. The frontend only displays things. The browser calls FastAPI directly, sending an access code in a header, and CORS allows only the frontend's address.
+
+## Folders
+
+```
+backend/
+  app/
+    main.py          app setup, CORS, access code, routes
+    config.py        settings from environment variables
+    db.py            connection pools (read-write and read-only)
+    schemas.py       Pydantic models
+    ingest.py        file checks, hashing, PDF text, image shrinking
+    llm.py           the only file that talks to OpenRouter
+    extract.py       extraction prompt and flow
+    checks.py        total check, duplicate check
+    tools.py         chat tools and their SQL
+    chat.py          tool loop
+    stream.py        SSE events in the AI SDK's format
+  migrations/        numbered .sql files
+  tests/
+  evals/             scorer and saved results
+frontend/            Next.js app
+data/
+  samples/           a few made-up invoices for the demo, committed
+  labels/            correct values and dataset versions, committed
+  downloads/         invoice files fetched by script, never committed
+```
+
+## Uploading an invoice
+
+1. Check the file's real type (PDF, JPEG or PNG), its size (10 MB) and its page count (5).
+2. Hash the bytes with SHA-256. If the hash is already saved, return that invoice. **No LLM call.**
+3. If the PDF contains usable text, extract it locally. Otherwise render the pages as images and shrink them.
+4. Send the text or images to the LLM with a JSON schema.
+5. Validate the reply with Pydantic.
+6. Run the checks in code.
+7. Save the invoice and its line items in one transaction, as `ok` or `needs_review`.
+
+If the reply fails validation, the next model gets a try, within the 3-request limit. A failed total check is **not** repeated: it goes to a person, because asking again costs a request and invites the model to invent a number that adds up.
+
+## Asking a question
+
+1. The browser sends the conversation. The backend keeps the last 6 messages.
+2. The LLM either answers or asks for a tool.
+3. Our code validates the arguments, runs a fixed query and returns the rows as JSON.
+4. The LLM writes the answer, which streams to the browser.
+5. The loop ends after 4 LLM calls, even if the model wants more.
+
+| Tool | Arguments | Returns |
+|---|---|---|
+| `sum_spend` | vendor, date range, group by vendor or month (all optional) | Totals per currency, invoice count, how many need review |
+| `list_invoices` | vendor, date range, status, limit (20 at most) | One short row per invoice |
+| `get_invoice` | invoice id | The full invoice with line items |
+
+Vendor matching ignores case and accepts part of a name. Every result includes the vendor names that matched, so the answer can say which "Acme" it counted.
+
+### Stream format
+
+The response has the header `x-vercel-ai-ui-message-stream: v1`. Each event is `data: {json}` followed by a blank line:
+
+`start` → `start-step` → `tool-input-available` → `tool-output-available` → `finish-step` → `start-step` → `text-start` → `text-delta` (many) → `text-end` → `finish-step` → `finish` → `[DONE]`
+
+Reference: https://ai-sdk.dev/docs/ai-sdk-ui/stream-protocol
+
+## Data
+
+**invoices**
+
+| Column | Type | Notes |
+|---|---|---|
+| id | uuid | primary key |
+| file_sha256 | text | unique, prevents paying twice for one file |
+| vendor, invoice_number | text | |
+| invoice_date | date | |
+| currency | char(3) | usually `INR` |
+| subtotal, tax, other_charges, total | numeric(14,2) | |
+| status | text | `ok`, `needs_review` or `reviewed` |
+| review_reasons | text[] | for example `total_mismatch`, `possible_duplicate` |
+| source_kind | text | `pdf_text` or `image` |
+| created_at | timestamptz | |
+
+**line_items:** id, invoice_id (deleted with the invoice), position, description, quantity, unit_price, amount
+
+**llm_calls:** id, created_at, purpose (`extract`, `chat` or `eval`), invoice_id, model, prompt_version, input_tokens, output_tokens, cached_tokens, cost_usd, list_price_usd, latency_ms, status, error. It never stores prompt or invoice text.
+
+Field meanings:
+- **subtotal** is the taxable value after discounts.
+- **tax** is all GST added together.
+- **other_charges** is everything else, such as freight and rounding. It can be negative. If the invoice doesn't print it, it is null and counts as zero in the total check.
+- **A line item's amount** is its taxable value: after discount, before GST.
+- Any other missing field is stored as null and flagged. It is never guessed.
+
+## LLM calls
+
+### Models
+
+Free models only, set in `backend/.env`. The code contains no model names.
+
+```bash
+LLM_DEFAULT_MODEL=nvidia/nemotron-3.5-super-vl:free
+LLM_BACKUP_MODELS=particle-ai/particle-1:free,google/gemma-4-31b-it:free,google/gemma-4-26b-a4b-it:free,z-ai/glm-5.3:free,prime-intellect/intellect-4:free
+```
+
+| Order | Model | Host | Images | Tools | Strict JSON schema |
+|---|---|---|---|---|---|
+| Default | `nvidia/nemotron-3.5-super-vl:free` | Nvidia | Yes | Yes | Yes |
+| Backup 1 | `particle-ai/particle-1:free` | Particle AI | Yes | Yes | Yes |
+| Backup 2 | `google/gemma-4-31b-it:free` | Google AI Studio | Yes | Yes | JSON only |
+| Backup 3 | `google/gemma-4-26b-a4b-it:free` | Google AI Studio | Yes | Yes | JSON only |
+| Backup 4 | `z-ai/glm-5.3:free` | Decart | No | Yes | Yes |
+| Backup 5 | `prime-intellect/intellect-4:free` | PrimeIntellect | No | Yes | Yes |
+
+This is what OpenRouter listed on 29 Dec 2026. We haven't tried the models yet; task 1.3 does. The six models sit on five hosts, so one host going down doesn't stop the app.
+
+- **Free only:** the app refuses to start if any model name doesn't end in `:free`.
+- **What each model can do** is read from OpenRouter's public model list at startup, which isn't an LLM request. Images skip text-only models. "JSON only" models get the schema in the prompt. Pydantic checks every reply either way.
+- **Resting a failed model:** after a failure, a model is skipped for 10 minutes, so the next request doesn't waste an attempt on it.
+
+### Privacy
+
+Free hosts may keep or train on what they receive. InvoiceIQ therefore handles public and made-up invoices only, and the upload page says not to upload confidential ones. Using it for private invoices would need different models.
+
+### Saving requests and tokens
+
+| Technique | What it saves |
+|---|---|
+| File hash lookup before any call | The whole request, on repeat uploads |
+| Local PDF text in place of page images | Image tokens, and text-only backups can help |
+| Totals and checks done in SQL and Python | Extra calls and output tokens |
+| Reasoning off, output length capped | Output tokens |
+| Short prompt, no examples unless tuning proves they help | Input tokens |
+| Fixed text first, changing text last | Input cost, where the provider supports prompt caching |
+| Last 6 messages, 20 rows per tool | Input tokens in chat |
+| Mocked model in tests, cached results in evals | Development requests |
+
+We log `cached_tokens` to see whether prompt caching works on the free models. We don't assume it does.
+
+### When a call fails
+
+A retry goes to the next model in the list, not back to the one that just failed.
+
+| Failure | Response |
+|---|---|
+| Model busy (429 from its host), timeout or 5xx | Next model |
+| Reply fails validation, or is cut off | Next model. A partial invoice is never saved |
+| Our per-minute limit (429) | Wait as long as the header says, then try again |
+| Our daily limit (429) | Stop at once and say when it resets. Backups share the same quota |
+| Failure after a chat answer has started streaming | Show an error. Switching models mid-sentence would garble the answer |
+
+An upload makes 3 requests at most and a chat question 4, counting every attempt. The OpenAI SDK's automatic retries are switched off, because they would spend quota without being logged.
+
+### Cost
+
+The free models cost $0. A README that says only "$0" tells the reader little, so each call also records `list_price_usd`: what the same tokens would cost on the paid version. The README shows both, clearly labelled.
+
+## Security
+
+| Risk | Defence |
+|---|---|
+| Instructions hidden in an invoice | Extraction has no tools. Its output must fit the schema |
+| Hidden instructions reaching chat through saved text | Tools only read, SQL is fixed, and results are marked as data |
+| Model writes harmful SQL | It can't write SQL. Arguments are typed and passed as parameters, and the database user is read-only |
+| Harmful content in an answer | Shown as plain text: no HTML, no remote images |
+| Harmful upload | Type, size and page limits. Files are processed in memory and not kept |
+| Strangers using up the quota | Access code and a daily request guard |
+| Leaked secrets or invoices | `.env` and `data/downloads/` are ignored by git. Logs hold no invoice text |
+
+The defences limit what an injection can do. They don't guarantee that the model ignores it.
