@@ -22,7 +22,7 @@ backend/
   app/
     main.py          app setup, CORS, access code, routes
     config.py        settings from environment variables
-    db.py            connection pool and call log (a read-only pool comes with chat)
+    db.py            connection pool and call log
     migrate.py       applies new .sql files, recorded in schema_migrations
     schemas.py       Pydantic models
     ingest.py        file checks, hashing, PDF text, image shrinking
@@ -68,6 +68,8 @@ If the reply fails validation, the next model gets a try, within the 3-request l
 | `sum_spend` | vendor, date range, group by vendor or month (all optional) | Totals per currency, invoice count, how many need review |
 | `list_invoices` | vendor, date range, status, limit (20 at most) | One short row per invoice |
 | `get_invoice` | invoice id | The full invoice with line items |
+
+The tools connect as `invoiceiq_reader`, which can select from `invoices` and `line_items` and nothing else. A migration creates the role; `migrate.py` sets its password from `DATABASE_READONLY_URL`. A date filter skips invoices with no date, so `sum_spend` also returns how many it skipped. Invalid arguments are answered with an `error` result, not an exception.
 
 Vendor matching ignores case and accepts part of a name. Every result includes the vendor names that matched, so the answer can say which "Acme" it counted.
 

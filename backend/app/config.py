@@ -13,6 +13,10 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=ENV_FILE, extra="ignore")
 
     database_url: str = "postgresql://invoiceiq:invoiceiq@localhost:5432/invoiceiq"
+    # The same database, as the read-only user that the chat tools connect with.
+    database_readonly_url: str = (
+        "postgresql://invoiceiq_reader:invoiceiq_reader@localhost:5432/invoiceiq"
+    )
     # SecretStr shows as ******** if the settings object is ever printed or logged.
     openrouter_api_key: SecretStr = SecretStr("")
     llm_default_model: str = ""

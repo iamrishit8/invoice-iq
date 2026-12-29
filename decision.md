@@ -89,3 +89,9 @@ Each entry says what we chose, why, and what we gave up. Newest at the bottom. D
 
 **Why:** in real calls, `nemotron` returned 503 on every image request, with and without strict schema mode. `particle-1` read a sample invoice correctly and called a tool.
 **Gave up:** nothing measurable yet. Four backups returned 429 when tried, so image uploads currently depend on one model.
+
+### D-15: The chat tools use their own read-only database user
+*Accepted, 29 Dec 2026*
+
+**Why:** fixed SQL already stops the model writing queries. A user that can only select from `invoices` and `line_items` also covers a mistake in our own tool code. The repo is public, so the migration creates the role without a password and `migrate.py` sets it from the environment.
+**Gave up:** a second connection URL to configure, and the migrating user needs permission to create roles.
