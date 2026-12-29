@@ -23,6 +23,7 @@ backend/
     main.py          app setup, CORS, access code, routes
     config.py        settings from environment variables
     access.py        access code check
+    limits.py        daily request guard, body size limit
     db.py            connection pool and call log
     migrate.py       applies new .sql files, recorded in schema_migrations
     schemas.py       Pydantic models
@@ -188,6 +189,8 @@ A retry goes to the next model in the list, not back to the one that just failed
 | Our daily limit (429) | Stop at once and say when it resets. Backups share the same quota |
 | Failure after a chat answer has started streaming | Show an error. Switching models mid-sentence would garble the answer |
 
+Before each attempt, the app counts the day's `extract` and `chat` rows in `llm_calls` that reached a model, and stops at `DAILY_REQUEST_LIMIT` with a message saying when it resets. Requests arriving together can overshoot by a few. A request whose `Content-Length` is over about 10 MB gets a 413 before its body is read.
+
 An upload makes 3 requests at most and a chat question 4, counting every attempt. On 29 Dec 2026, failed attempts (429 and 503) did not count against the daily quota. The OpenAI SDK's automatic retries are switched off, because they would spend quota without being logged.
 
 ### Cost
@@ -209,7 +212,7 @@ The free models cost $0. A README that says only "$0" tells the reader little, s
 | Model writes harmful SQL | It can't write SQL. Arguments are typed and passed as parameters, and the database user is read-only |
 | Harmful content in an answer | Shown as plain text: no HTML, no remote images |
 | Harmful upload | Type, size and page limits. Files are processed in memory and not kept |
-| Strangers using up the quota | Access code and a daily request guard |
+| Strangers using up the quota | Access code, and a daily limit on uploads and chat (`DAILY_REQUEST_LIMIT`, 40) |
 | Leaked secrets or invoices | `.env` and `data/downloads/` are ignored by git. Logs hold no invoice text |
 
 `tests/test_injection.py` checks what our code guarantees. `evals/injection_check.py` tries planted text on the real model, which a mocked test cannot.

@@ -26,6 +26,9 @@ class Settings(BaseSettings):
     # The one address whose pages may call the API from a browser.
     frontend_origin: str = "http://localhost:3000"
 
+    # How many of the day's requests uploads and chat may use.
+    daily_request_limit: int = 40
+
     @property
     def llm_models(self) -> list[str]:
         names = [self.llm_default_model, *self.llm_backup_models.split(",")]

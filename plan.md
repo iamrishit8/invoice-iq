@@ -143,7 +143,7 @@ Goal: numbers we can defend.
 - [ ] **4.2 Final run:** freeze the prompt, then run the 30 test invoices once, on the default model only. If backups answered some, the number would describe no single model
 - [ ] **4.3 Report:** strict accuracy, accuracy per field, accuracy per invoice type, median and 95th-percentile latency, tokens and cost
 - [ ] **4.4 Failure review:** read every wrong invoice and list the causes in the README
-- [ ] **4.5 Limits:** daily request guard, upload size and page limits, clear message when the quota is used up
+- [x] **4.5 Limits:** daily request guard, upload size and page limits, clear message when the quota is used up
 
 If the prompt changes after the final run, the old number no longer counts and the run must be repeated.
 

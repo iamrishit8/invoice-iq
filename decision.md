@@ -113,3 +113,9 @@ Each entry says what we chose, why, and what we gave up. Newest at the bottom. D
 
 **Why:** in an accuracy run, a reply that fails validation or is cut off is what the model did with that invoice. Asking again until one passes would raise the score. A 429, a 503 or a timeout is the host failing before the model answered, so a rerun asks again. A report with any invoice missing is marked incomplete.
 **Gave up:** the second try that the app itself gives through its backups, so the app may do better than the reported number. Latency counts only the attempts of the run that saved the result.
+
+### D-19: The app may spend only part of the day's requests
+*Accepted, 30 Dec 2026*
+
+**Why:** the 50 requests are shared by visitors, accuracy runs and development. `DAILY_REQUEST_LIMIT` (40) caps what uploads and chat use, counted from `llm_calls`, so a restart does not reset it.
+**Gave up:** exactness. It cannot see requests made outside this database, and requests arriving together can overshoot by a few. OpenRouter's own limit is still the hard stop.

@@ -16,6 +16,7 @@ from app.chat import ChatRequest, run_chat
 from app.config import Settings, get_settings
 from app.db import create_pool, record_call
 from app.ingest import MAX_BYTES, BadFile
+from app.limits import LimitBodySize, check_daily_limit
 from app.llm import LLMClient, LLMError, QuotaExhausted, create_api, load_catalog
 from app.stream import HEADERS, ui_message_stream
 
@@ -43,12 +44,14 @@ def create_app(settings: Settings | None = None, llm: LLMClient | None = None) -
                 await load_catalog(config.llm_models),
                 create_api(config.openrouter_api_key.get_secret_value()),
                 partial(record_call, pool),
+                before_attempt=partial(check_daily_limit, pool, config.daily_request_limit),
             )
             yield
 
     app = FastAPI(title="InvoiceIQ", lifespan=lifespan)
     # The last one added runs first. CORS has to wrap the access check, or the browser
     # could not read the 401 and would report a network error.
+    app.add_middleware(LimitBodySize)
     app.add_middleware(RequireAccessCode, code=access_code)
     app.add_middleware(
         CORSMiddleware,

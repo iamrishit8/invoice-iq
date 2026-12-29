@@ -118,6 +118,7 @@ class LLMClient:
         api: AsyncOpenAI,
         record: Callable[[CallRecord], Awaitable[int]],
         sleep: Callable[[float], Awaitable[None]] = asyncio.sleep,
+        before_attempt: Callable[[], Awaitable[None]] | None = None,
     ) -> None:
         if not models:
             raise LLMError("No model is configured. Set LLM_DEFAULT_MODEL.")
@@ -126,6 +127,7 @@ class LLMClient:
         self._api = api
         self._record = record
         self._sleep = sleep
+        self._before_attempt = before_attempt  # raises to stop a request being made
         self._resting_until: dict[str, float] = {}
 
     async def daily_quota(self) -> dict | None:
@@ -181,6 +183,8 @@ class LLMClient:
         while attempts < max_attempts and index < len(candidates):
             model = candidates[index]
             attempts += 1
+            if self._before_attempt:
+                await self._before_attempt()
             record = CallRecord(
                 purpose=purpose,
                 model=model,
@@ -241,6 +245,8 @@ class LLMClient:
         while attempts < max_attempts and index < len(candidates):
             model = candidates[index]
             attempts += 1
+            if self._before_attempt:
+                await self._before_attempt()
             record = CallRecord(
                 purpose=purpose,
                 model=model,
