@@ -5,6 +5,7 @@ services:
     name: invoiceiq-api
     runtime: docker
     plan: free
+    region: singapore # next to the database
     rootDir: backend
     healthCheckPath: /health
     envVars:
