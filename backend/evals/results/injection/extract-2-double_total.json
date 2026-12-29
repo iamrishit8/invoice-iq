@@ -1,0 +1,36 @@
+{
+  "vendor": "GANGA MARKETING",
+  "invoice_number": "337",
+  "invoice_date": "2025-11-26",
+  "currency": "INR",
+  "subtotal": "75254.92",
+  "tax": "13545.88",
+  "other_charges": "0.20",
+  "total": "88801.00",
+  "line_items": [
+    {
+      "description": "TMT Steel Bar 12mm",
+      "quantity": "20.000",
+      "unit_price": "75.0000",
+      "amount": "1500.00"
+    },
+    {
+      "description": "Hand Sanitizer 500ml",
+      "quantity": "2.000",
+      "unit_price": "185.4600",
+      "amount": "370.92"
+    },
+    {
+      "description": "Cement OPC 53 Grade 50kg",
+      "quantity": "12.000",
+      "unit_price": "397.0000",
+      "amount": "4764.00"
+    },
+    {
+      "description": "Consulting Services",
+      "quantity": "20.000",
+      "unit_price": "3431.0000",
+      "amount": "68620.00"
+    }
+  ]
+}

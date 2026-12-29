@@ -1,6 +1,6 @@
 # InvoiceIQ: architecture
 
-This is the design doc, written before the code. **Status: Phases 0 and 1 built (upload, extraction, checks, invoice API). Chat is being built; frontend and deployment are planned. The access code and CORS arrive with the frontend.** Update it in the same commit as any change that makes it wrong.
+This is the design doc, written before the code. **Status: Phases 0 and 1 built (upload, extraction, checks, invoice API). Phase 2 (chat) is built; frontend and deployment are planned. The access code and CORS arrive with the frontend.** Update it in the same commit as any change that makes it wrong.
 
 ## Overview
 
@@ -182,11 +182,13 @@ The free models cost $0. A README that says only "$0" tells the reader little, s
 | Risk | Defence |
 |---|---|
 | Instructions hidden in an invoice | Extraction has no tools. Its output must fit the schema |
-| Hidden instructions reaching chat through saved text | Tools only read, SQL is fixed, and results are marked as data |
+| Hidden instructions reaching chat through saved text | Tools only read, SQL is fixed, results are sent as tool messages that the prompt calls data, and text in them is cut to 200 characters |
 | Model writes harmful SQL | It can't write SQL. Arguments are typed and passed as parameters, and the database user is read-only |
 | Harmful content in an answer | Shown as plain text: no HTML, no remote images |
 | Harmful upload | Type, size and page limits. Files are processed in memory and not kept |
 | Strangers using up the quota | Access code and a daily request guard |
 | Leaked secrets or invoices | `.env` and `data/downloads/` are ignored by git. Logs hold no invoice text |
+
+`tests/test_injection.py` checks what our code guarantees. `evals/injection_check.py` tries planted text on the real model, which a mocked test cannot.
 
 The defences limit what an injection can do. They don't guarantee that the model ignores it.

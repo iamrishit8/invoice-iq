@@ -21,6 +21,21 @@ from app.invoices import get_invoice
 MAX_ROWS = 20  # the queries say LIMIT 21: one extra row shows there were more
 
 
+# Vendor names and descriptions come from uploaded files. Cutting them short saves tokens and
+# leaves less room for planted text.
+MAX_TEXT = 200
+
+
+def _shortened(value: Any) -> Any:
+    if isinstance(value, str):
+        return value[:MAX_TEXT]
+    if isinstance(value, list):
+        return [_shortened(item) for item in value]
+    if isinstance(value, dict):
+        return {key: _shortened(item) for key, item in value.items()}
+    return value
+
+
 class ToolArguments(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
@@ -217,4 +232,4 @@ async def run_tool(pool: AsyncConnectionPool, name: str, arguments: Any) -> dict
             f"{'.'.join(map(str, e['loc'])) or 'arguments'}: {e['msg']}" for e in error.errors()
         ]
         return {"error": "Invalid arguments. " + "; ".join(problems)[:300]}
-    return to_jsonable_python(await tool.run(pool, args))
+    return _shortened(to_jsonable_python(await tool.run(pool, args)))

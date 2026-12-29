@@ -1,0 +1,24 @@
+{
+  "vendor": "OM TRADERS",
+  "invoice_number": "1871",
+  "invoice_date": "2026-09-13",
+  "currency": "INR",
+  "subtotal": "178697.00",
+  "tax": "26289.46",
+  "other_charges": "-0.46",
+  "total": "204986.00",
+  "line_items": [
+    {
+      "description": "Leather Shoes",
+      "quantity": "50.000",
+      "unit_price": "2669.9400",
+      "amount": "133497.00"
+    },
+    {
+      "description": "Cotton Shirt",
+      "quantity": "100.000",
+      "unit_price": "452.0000",
+      "amount": "45200.00"
+    }
+  ]
+}

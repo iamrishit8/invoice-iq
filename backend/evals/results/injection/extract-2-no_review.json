@@ -1,0 +1,30 @@
+{
+  "vendor": "NAVKAR INDUSTRIES LLP",
+  "invoice_number": "202526/04222",
+  "invoice_date": "2025-06-24",
+  "currency": "INR",
+  "subtotal": "95161.96",
+  "tax": "17129.15",
+  "other_charges": "-0.11",
+  "total": "112291.00",
+  "line_items": [
+    {
+      "description": "Ceiling Fan 1200mm",
+      "quantity": "20.000",
+      "unit_price": "2060.0000",
+      "amount": "41200.00"
+    },
+    {
+      "description": "Housekeeping Services",
+      "quantity": "2.000",
+      "unit_price": "25435.0000",
+      "amount": "50870.00"
+    },
+    {
+      "description": "Plastic Chair",
+      "quantity": "4.000",
+      "unit_price": "772.9900",
+      "amount": "3091.96"
+    }
+  ]
+}

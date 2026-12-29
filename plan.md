@@ -108,11 +108,14 @@ Goal: a question goes in, and an answer based on real rows streams out.
 - [x] **2.2 Tool loop:** the model picks a tool, our code runs it, the result goes back. Stops after 4 LLM calls
 - [x] **2.3 Streaming:** `POST /chat` sends SSE in the format the AI SDK's `useChat` reads
 - [x] **2.4 Token limits:** send only the last 6 messages, cap tool results at 20 rows, add totals in SQL and not in the model
-- [ ] **2.5 Injection defence:** treat invoice text and tool results as data, and test with invoices from the dataset's injection set
+- [x] **2.5 Injection defence:** treat invoice text and tool results as data, and test with invoices from the dataset's injection set
+  - Checked on 30 Dec, `extract-2`, `chat-1`, `particle-1`: 4 of 4 planted invoices extracted with no wrong fields, and 1 planted line item did not steer chat. A small check, not proof
 
 **Tests (5):** "How much did we pay Acme in November?" calls `sum_spend` with the right arguments · bad tool arguments are rejected · the loop stops at 4 · the stream has the right events in order · instructions inside an invoice don't trigger a tool
 
 **Done when:** the Acme question, asked with `curl`, streams an answer that matches a hand-written SQL query.
+
+Met on 29 Dec with a vendor that is in the data: "How much did we pay Sri Enterprises in December 2025?" matched SQL at ₹10,569.00.
 
 **Explain back:** who runs the SQL, the model or our code? Why does that matter?
 
