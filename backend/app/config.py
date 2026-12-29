@@ -1,7 +1,7 @@
 from functools import lru_cache
 from pathlib import Path
 
-from pydantic import SecretStr
+from pydantic import SecretStr, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 ENV_FILE = Path(__file__).resolve().parents[1] / ".env"
@@ -15,6 +15,20 @@ class Settings(BaseSettings):
     database_url: str = "postgresql://invoiceiq:invoiceiq@localhost:5432/invoiceiq"
     # SecretStr shows as ******** if the settings object is ever printed or logged.
     openrouter_api_key: SecretStr = SecretStr("")
+    llm_default_model: str = ""
+    llm_backup_models: str = ""  # comma separated, tried in order
+
+    @property
+    def llm_models(self) -> list[str]:
+        names = [self.llm_default_model, *self.llm_backup_models.split(",")]
+        return list(dict.fromkeys(name.strip() for name in names if name.strip()))
+
+    @model_validator(mode="after")
+    def only_free_models(self) -> "Settings":
+        paid = [name for name in self.llm_models if not name.endswith(":free")]
+        if paid:
+            raise ValueError(f"only ':free' models are allowed, got: {', '.join(paid)}")
+        return self
 
 
 @lru_cache

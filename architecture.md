@@ -113,23 +113,24 @@ Field meanings:
 Free models only, set in `backend/.env`. The code contains no model names.
 
 ```bash
-LLM_DEFAULT_MODEL=nvidia/nemotron-3.5-super-vl:free
-LLM_BACKUP_MODELS=particle-ai/particle-1:free,google/gemma-4-31b-it:free,google/gemma-4-26b-a4b-it:free,z-ai/glm-5.3:free,prime-intellect/intellect-4:free
+LLM_DEFAULT_MODEL=particle-ai/particle-1:free
+LLM_BACKUP_MODELS=nvidia/nemotron-3.5-super-vl:free,google/gemma-4-31b-it:free,google/gemma-4-26b-a4b-it:free,z-ai/glm-5.3:free,prime-intellect/intellect-4:free
 ```
 
-| Order | Model | Host | Images | Tools | Strict JSON schema |
-|---|---|---|---|---|---|
-| Default | `nvidia/nemotron-3.5-super-vl:free` | Nvidia | Yes | Yes | Yes |
-| Backup 1 | `particle-ai/particle-1:free` | Particle AI | Yes | Yes | Yes |
-| Backup 2 | `google/gemma-4-31b-it:free` | Google AI Studio | Yes | Yes | JSON only |
-| Backup 3 | `google/gemma-4-26b-a4b-it:free` | Google AI Studio | Yes | Yes | JSON only |
-| Backup 4 | `z-ai/glm-5.3:free` | Decart | No | Yes | Yes |
-| Backup 5 | `prime-intellect/intellect-4:free` | PrimeIntellect | No | Yes | Yes |
+| Order | Model | Listed as reading images | Strict JSON schema | Real calls on 29 Dec 2026 |
+|---|---|---|---|---|
+| Default | `particle-ai/particle-1:free` | Yes | Yes | Image to JSON and tool call both worked |
+| Backup 1 | `nvidia/nemotron-3.5-super-vl:free` | Yes | Yes | Tool call worked. Every image request got a 503 |
+| Backup 2 | `google/gemma-4-31b-it:free` | Yes | No | 429 from the host |
+| Backup 3 | `google/gemma-4-26b-a4b-it:free` | Yes | No | 429 from the host |
+| Backup 4 | `z-ai/glm-5.3:free` | No | Yes | 429 from the host |
+| Backup 5 | `prime-intellect/intellect-4:free` | No | Yes | 429 from the host |
 
-This is what OpenRouter listed on 29 Dec 2026. We haven't tried the models yet; task 1.3 does. The six models sit on five hosts, so one host going down doesn't stop the app.
+Only two of the six have answered so far, and **only the default has read an image.** If it is down, uploads of scans and photos may fail. Re-run `uv run python -m evals.model_check` to see the current state.
 
 - **Free only:** the app refuses to start if any model name doesn't end in `:free`.
-- **What each model can do** is read from OpenRouter's public model list at startup, which isn't an LLM request. Images skip text-only models. "JSON only" models get the schema in the prompt. Pydantic checks every reply either way.
+- **What each model can do** is read from OpenRouter's public model list at startup, which isn't an LLM request. Images skip text-only models. Models without strict schemas get the schema in the prompt. Pydantic checks every reply either way.
+- **Reasoning** is switched off. `glm-5.3` and `intellect-4` don't allow that, so they get the lowest setting and a larger output cap.
 - **Resting a failed model:** after a failure, a model is skipped for 10 minutes, so the next request doesn't waste an attempt on it.
 
 ### Privacy
@@ -163,7 +164,7 @@ A retry goes to the next model in the list, not back to the one that just failed
 | Our daily limit (429) | Stop at once and say when it resets. Backups share the same quota |
 | Failure after a chat answer has started streaming | Show an error. Switching models mid-sentence would garble the answer |
 
-An upload makes 3 requests at most and a chat question 4, counting every attempt. The OpenAI SDK's automatic retries are switched off, because they would spend quota without being logged.
+An upload makes 3 requests at most and a chat question 4, counting every attempt. On 29 Dec 2026, failed attempts (429 and 503) did not count against the daily quota. The OpenAI SDK's automatic retries are switched off, because they would spend quota without being logged.
 
 ### Cost
 
