@@ -72,6 +72,7 @@ These work once Phase 0 (backend) and Phase 3 (frontend) are done. Correct them 
 
 ```bash
 docker compose up -d db                              # Postgres
+cd backend && uv run python -m app.migrate           # apply new migrations
 cd backend && uv run fastapi dev app/main.py         # API on :8000
 cd backend && uv run pytest                          # tests
 cd backend && uv run ruff check . && uv run ruff format .

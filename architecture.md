@@ -23,6 +23,7 @@ backend/
     main.py          app setup, CORS, access code, routes
     config.py        settings from environment variables
     db.py            connection pools (read-write and read-only)
+    migrate.py       applies new .sql files, recorded in schema_migrations
     schemas.py       Pydantic models
     ingest.py        file checks, hashing, PDF text, image shrinking
     llm.py           the only file that talks to OpenRouter
