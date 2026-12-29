@@ -105,7 +105,7 @@ First task in 1.3: make about 12 real calls across the six models to confirm tha
 Goal: a question goes in, and an answer based on real rows streams out.
 
 - [x] **2.1 Tools:** `sum_spend`, `list_invoices` and `get_invoice`, each with typed arguments and a fixed SQL query, using a read-only database user
-- [ ] **2.2 Tool loop:** the model picks a tool, our code runs it, the result goes back. Stops after 4 LLM calls
+- [x] **2.2 Tool loop:** the model picks a tool, our code runs it, the result goes back. Stops after 4 LLM calls
 - [ ] **2.3 Streaming:** `POST /chat` sends SSE in the format the AI SDK's `useChat` reads
 - [ ] **2.4 Token limits:** send only the last 6 messages, cap tool results at 20 rows, add totals in SQL and not in the model
 - [ ] **2.5 Injection defence:** treat invoice text and tool results as data, and test with invoices from the dataset's injection set

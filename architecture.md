@@ -61,7 +61,9 @@ If the reply fails validation, the next model gets a try, within the 3-request l
 2. The LLM either answers or asks for a tool.
 3. Our code validates the arguments, runs a fixed query and returns the rows as JSON.
 4. The LLM writes the answer, which streams to the browser.
-5. The loop ends after 4 LLM calls, even if the model wants more.
+5. The loop ends after 4 LLM calls, even if the model wants more. Failed attempts count. The fourth call is sent with `tool_choice: none`, so it has to answer.
+
+Text is passed on as it arrives. A model that fails before sending any text is replaced by the next one; after that the answer fails. A call the browser abandons is logged as `cancelled`.
 
 | Tool | Arguments | Returns |
 |---|---|---|
@@ -132,7 +134,7 @@ LLM_BACKUP_MODELS=nvidia/nemotron-3.5-super-vl:free,google/gemma-4-31b-it:free,g
 Only two of the six have answered so far, and **only the default has read an image.** If it is down, uploads of scans and photos may fail. Re-run `uv run python -m evals.model_check` to see the current state.
 
 - **Free only:** the app refuses to start if any model name doesn't end in `:free`.
-- **What each model can do** is read from OpenRouter's public model list at startup, which isn't an LLM request. Images skip text-only models. Models without strict schemas get the schema in the prompt. Pydantic checks every reply either way.
+- **What each model can do** is read from OpenRouter's public model list at startup, which isn't an LLM request. Images skip text-only models, and chat skips models without tool support. Models without strict schemas get the schema in the prompt. Pydantic checks every reply either way.
 - **Reasoning** is switched off. `glm-5.3` and `intellect-4` don't allow that, so they get the lowest setting and a larger output cap.
 - **Resting a failed model:** after a failure, a model is skipped for 10 minutes, so the next request doesn't waste an attempt on it.
 

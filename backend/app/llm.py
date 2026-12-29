@@ -4,13 +4,14 @@ import asyncio
 import json
 import logging
 import time
-from collections.abc import Awaitable, Callable
+from collections.abc import AsyncIterator, Awaitable, Callable
 from dataclasses import dataclass, field
 from decimal import Decimal
 from typing import Any
 
+import anyio
 import httpx
-from openai import APIConnectionError, APIStatusError, APITimeoutError, AsyncOpenAI
+from openai import APIConnectionError, APIError, APIStatusError, APITimeoutError, AsyncOpenAI
 from pydantic import ValidationError
 
 from app.db import CallRecord
@@ -36,6 +37,7 @@ class QuotaExhausted(LLMError):
 class ModelInfo:
     # The defaults apply when OpenRouter's model list cannot be read.
     images: bool = True
+    tools: bool = True
     strict_schema: bool = False
     reasoning_mandatory: bool = False
     # Price per token of the paid version of the same model, if there is one.
@@ -56,6 +58,21 @@ class Reply:
     tool_calls: list[tuple[str, str, str]]  # (id, name, arguments as JSON text)
 
 
+@dataclass(frozen=True)
+class TextDelta:
+    """A piece of a streamed answer."""
+
+    text: str
+
+
+@dataclass(frozen=True)
+class Turn:
+    """The last item of a stream: the whole reply, and the log rows of every attempt."""
+
+    reply: Reply
+    call_ids: list[int]
+
+
 def parse_catalog(listing: list[dict], models: list[str]) -> dict[str, ModelInfo]:
     by_id = {entry["id"]: entry for entry in listing}
     catalog = {}
@@ -67,6 +84,7 @@ def parse_catalog(listing: list[dict], models: list[str]) -> dict[str, ModelInfo
         price = by_id.get(name.removesuffix(":free"), {}).get("pricing", {})
         catalog[name] = ModelInfo(
             images="image" in entry["architecture"]["input_modalities"],
+            tools="tools" in entry["supported_parameters"],
             strict_schema="structured_outputs" in entry["supported_parameters"],
             reasoning_mandatory=bool((entry.get("reasoning") or {}).get("mandatory")),
             input_price=Decimal(price["prompt"]) if "prompt" in price else None,
@@ -113,8 +131,14 @@ class LLMClient:
     def _info(self, model: str) -> ModelInfo:
         return self.catalog.get(model, ModelInfo())
 
-    def _candidates(self, models: list[str], has_images: bool) -> list[str]:
-        able = [m for m in models if not has_images or self._info(m).images]
+    def _candidates(
+        self, models: list[str], *, has_images: bool = False, has_tools: bool = False
+    ) -> list[str]:
+        able = [
+            m
+            for m in models
+            if (not has_images or self._info(m).images) and (not has_tools or self._info(m).tools)
+        ]
         rested = [m for m in able if self._resting_until.get(m, 0) <= time.monotonic()]
         # If every model failed recently, trying them again beats refusing outright.
         return rested or able
@@ -136,9 +160,11 @@ class LLMClient:
 
         `parse` raises ValueError to reject a reply. `messages[0]` must be the system message.
         """
-        candidates = self._candidates(models or self.models, has_images)
+        candidates = self._candidates(
+            models or self.models, has_images=has_images, has_tools=bool(tools)
+        )
         if not candidates:
-            raise LLMError("No configured model can read images.")
+            raise LLMError("No configured model can read this kind of request.")
 
         call_ids: list[int] = []
         waited = False
@@ -163,43 +189,111 @@ class LLMClient:
                 self._add_usage(record, model, response)
                 value = parse(_read_reply(response))
                 self._resting_until.pop(model, None)
-            except APIStatusError as error:
-                detail = f"{error.body}".lower()
-                record.status = f"http_{error.status_code}"
-                record.error = f"{error.message}"[:120]
-                if "free-models-per-day" in detail:
-                    record.status = "daily_limit"
-                elif "free-models-per-min" in detail and not waited:
-                    wait = _seconds_until_reset(error)
-            except (APITimeoutError, APIConnectionError) as error:
-                record.status = "timeout" if isinstance(error, APITimeoutError) else "no_connection"
-            except ValidationError as error:
-                record.status = "invalid_reply"
-                # Field names and error types only: the values are invoice text.
-                record.error = "; ".join(
-                    f"{'.'.join(map(str, e['loc']))}:{e['type']}" for e in error.errors()
-                )[:200]
-            except ValueError as error:
-                record.status = "invalid_reply"
-                record.error = type(error).__name__ + ": " + f"{error}"[:80]
+            except (APIError, httpx.HTTPError, ValueError) as error:
+                wait = _note_failure(record, error, may_wait=not waited)
 
             record.latency_ms = int((time.monotonic() - started) * 1000)
             call_ids.append(await self._record(record))
 
             if record.status == "ok":
                 return LLMResult(value=value, model=model, call_ids=call_ids)
-            if record.status == "daily_limit":
-                raise QuotaExhausted("Today's free quota is used up. It resets at 05:30 IST.")
-            if record.status in ("http_401", "http_402", "http_403"):
-                raise LLMError("OpenRouter refused the request. Check the API key.")
+            self._give_up_if_hopeless(record)
             if wait is not None:
                 waited = True
                 await self._sleep(wait)
                 continue  # same model: it was our own per-minute limit, not the model
-            self._resting_until[model] = time.monotonic() + REST_SECONDS
+            self._rest(model)
             index += 1
 
         raise LLMError("No model could answer. Please try again in a few minutes.")
+
+    async def stream(
+        self,
+        *,
+        purpose: str,
+        prompt_version: str,
+        messages: list[dict],
+        tools: list[dict],
+        tool_choice: str = "auto",
+        max_attempts: int = 3,
+    ) -> AsyncIterator[TextDelta | Turn]:
+        """Like complete(), but yields the answer's text as it arrives, then one Turn.
+
+        The next model is tried only while nothing has been yielded: switching halfway
+        through an answer would garble it.
+        """
+        candidates = self._candidates(self.models, has_tools=True)
+        if not candidates:
+            raise LLMError("No configured model can use tools.")
+
+        call_ids: list[int] = []
+        waited = False
+        index = 0
+        attempts = 0
+        while attempts < max_attempts and index < len(candidates):
+            model = candidates[index]
+            attempts += 1
+            record = CallRecord(
+                purpose=purpose,
+                model=model,
+                prompt_version=prompt_version,
+                status="cancelled",  # stays if the listener goes away before the end
+                latency_ms=0,
+            )
+            started = time.monotonic()
+            wait: float | None = None
+            partial = _Partial()
+            try:
+                request = self._request(model, messages, None, tools)
+                response = await self._api.chat.completions.create(
+                    **request,
+                    tool_choice=tool_choice,
+                    stream=True,
+                    stream_options={"include_usage": True},
+                )
+                async with response:
+                    async for chunk in response:
+                        if chunk.usage:
+                            self._add_usage(record, model, chunk)
+                        text = partial.add(chunk)
+                        if text:
+                            yield TextDelta(text)
+                reply = partial.finish()
+                record.status = "ok"
+                self._resting_until.pop(model, None)
+            except (APIError, httpx.HTTPError, ValueError) as error:
+                wait = _note_failure(record, error, may_wait=not waited)
+            finally:
+                record.latency_ms = int((time.monotonic() - started) * 1000)
+                # The request was spent even if the browser left, so log it regardless.
+                with anyio.CancelScope(shield=True):
+                    call_ids.append(await self._record(record))
+
+            if record.status == "ok":
+                yield Turn(reply, call_ids)
+                return
+            self._give_up_if_hopeless(record)
+            if partial.started:
+                self._rest(model)
+                raise LLMError("The answer was interrupted. Please ask again.")
+            if wait is not None:
+                waited = True
+                await self._sleep(wait)
+                continue
+            self._rest(model)
+            index += 1
+
+        raise LLMError("No model could answer. Please try again in a few minutes.")
+
+    def _rest(self, model: str) -> None:
+        self._resting_until[model] = time.monotonic() + REST_SECONDS
+
+    def _give_up_if_hopeless(self, record: CallRecord) -> None:
+        """Raises for failures that another model would hit too."""
+        if record.status == "daily_limit":
+            raise QuotaExhausted("Today's free quota is used up. It resets at 05:30 IST.")
+        if record.status in ("http_401", "http_402", "http_403"):
+            raise LLMError("OpenRouter refused the request. Check the API key.")
 
     def _request(
         self, model: str, messages: list[dict], schema: dict | None, tools: list[dict] | None
@@ -242,6 +336,74 @@ class LLMClient:
             record.list_price_usd = (
                 usage.prompt_tokens * info.input_price + usage.completion_tokens * info.output_price
             )
+
+
+def _note_failure(record: CallRecord, error: Exception, *, may_wait: bool) -> float | None:
+    """Fills in the log row. Returns how long to wait if the same model should be retried."""
+    if isinstance(error, APIStatusError):
+        record.status = f"http_{error.status_code}"
+        record.error = f"{error.message}"[:120]
+        detail = f"{error.body}".lower()
+        if "free-models-per-day" in detail:
+            record.status = "daily_limit"
+        elif "free-models-per-min" in detail and may_wait:
+            return _seconds_until_reset(error)
+    elif isinstance(error, APITimeoutError | httpx.TimeoutException):
+        record.status = "timeout"
+    elif isinstance(error, APIConnectionError | httpx.HTTPError):
+        record.status = "no_connection"
+    elif isinstance(error, APIError):  # an error sent in the middle of a stream
+        record.status = "stream_error"
+    elif isinstance(error, ValidationError):
+        record.status = "invalid_reply"
+        # Field names and error types only: the values are invoice text.
+        record.error = "; ".join(
+            f"{'.'.join(map(str, e['loc']))}:{e['type']}" for e in error.errors()
+        )[:200]
+    else:
+        record.status = "invalid_reply"
+        record.error = type(error).__name__ + ": " + f"{error}"[:80]
+    return None
+
+
+class _Partial:
+    """Puts a streamed reply back together from its chunks."""
+
+    def __init__(self) -> None:
+        self.content = ""
+        self.started = False  # True once any text has been passed on
+        self.calls: dict[int, list[str]] = {}  # position: [id, name, arguments]
+        self.finish_reason: str | None = None
+
+    def add(self, chunk: Any) -> str:
+        """Returns the text to pass on now, if any."""
+        if not chunk.choices:
+            return ""
+        choice = chunk.choices[0]
+        self.finish_reason = choice.finish_reason or self.finish_reason
+        for part in choice.delta.tool_calls or []:
+            call = self.calls.setdefault(part.index, [f"call_{part.index}", "", ""])
+            call[0] = part.id or call[0]
+            if part.function:
+                call[1] = part.function.name or call[1]
+                call[2] += part.function.arguments or ""
+        text = choice.delta.content or ""
+        self.content += text
+        if self.started:
+            return text
+        # Hold back leading blank lines, which some models send before calling a tool.
+        if not self.content.strip():
+            return ""
+        self.started = True
+        return self.content.lstrip()
+
+    def finish(self) -> Reply:
+        if self.finish_reason in (None, "length", "error"):
+            raise ValueError(f"reply ended with {self.finish_reason}")
+        calls = [tuple(self.calls[position]) for position in sorted(self.calls)]
+        if not self.started and not calls:
+            raise ValueError("empty reply")
+        return Reply(content=self.content, tool_calls=calls)
 
 
 def _read_reply(response: Any) -> Reply:
