@@ -44,7 +44,7 @@ frontend/src/        Next.js app
   components/        shared pieces of UI
   lib/               API calls and small functions, with their tests
 data/
-  samples/           a few made-up invoices for the demo, committed
+  samples/           made-up invoices for the demo, drawn by evals/make_samples.py, committed
   labels/            correct values and dataset versions, committed
   downloads/         invoice files fetched by script, never committed
 ```
@@ -128,6 +128,8 @@ Field meanings:
 | `/invoices/[id]` | Shows one invoice with a correction form that sends only the changed fields |
 | `/chat` | `useChat` reading the stream from `POST /chat`, showing each tool's arguments and result. Answers are plain text |
 | `/calls` | The last 100 rows of `llm_calls` and the free requests left today |
+
+Every page pings `/health` once on load. If that takes over 3 seconds, a banner says the server is waking up.
 
 Money and quantities stay strings from the API to the screen and back, so JavaScript never holds them as floats. `GET /calls` asks OpenRouter's key endpoint for the quota through `llm.py`. That is not a model request.
 
