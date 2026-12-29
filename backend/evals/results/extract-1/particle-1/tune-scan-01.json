@@ -1,0 +1,49 @@
+{
+  "invoice": {
+    "vendor": "VINAYAKA ENTERPRISES",
+    "invoice_number": "INV/26-27/0537",
+    "invoice_date": "2026-05-04",
+    "currency": "INR",
+    "subtotal": "79031.45",
+    "tax": "14225.66",
+    "other_charges": "-0.11",
+    "total": "93257.00",
+    "line_items": [
+      {
+        "description": "Plastic Chair",
+        "quantity": "50.000",
+        "unit_price": "594.0000",
+        "amount": "29700.00"
+      },
+      {
+        "description": "Hand Sanitizer 500ml",
+        "quantity": "5.000",
+        "unit_price": "204.8900",
+        "amount": "1024.45"
+      },
+      {
+        "description": "Housekeeping Services",
+        "quantity": "1.000",
+        "unit_price": "36983.0000",
+        "amount": "36983.00"
+      },
+      {
+        "description": "Cement OPC 53 Grade 50kg",
+        "quantity": "25.000",
+        "unit_price": "416.0000",
+        "amount": "10400.00"
+      },
+      {
+        "description": "A4 Copier Paper 75 GSM",
+        "quantity": "3.000",
+        "unit_price": "308.0000",
+        "amount": "924.00"
+      }
+    ]
+  },
+  "latency_ms": 7166,
+  "input_tokens": 1220,
+  "output_tokens": 323,
+  "cost_usd": "0E-8",
+  "list_price_usd": "0.00024690"
+}

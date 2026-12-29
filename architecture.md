@@ -1,6 +1,6 @@
 # InvoiceIQ: architecture
 
-This is the design doc, written before the code. **Status: Phase 0 built (health check, database schema, migration runner). The rest is planned.** Update it in the same commit as any change that makes it wrong.
+This is the design doc, written before the code. **Status: Phases 0 and 1 built (upload, extraction, checks, invoice API). Chat, frontend and deployment are planned. The access code and CORS arrive with the frontend.** Update it in the same commit as any change that makes it wrong.
 
 ## Overview
 
@@ -22,7 +22,7 @@ backend/
   app/
     main.py          app setup, CORS, access code, routes
     config.py        settings from environment variables
-    db.py            connection pools (read-write and read-only)
+    db.py            connection pool and call log (a read-only pool comes with chat)
     migrate.py       applies new .sql files, recorded in schema_migrations
     schemas.py       Pydantic models
     ingest.py        file checks, hashing, PDF text, image shrinking
@@ -35,7 +35,7 @@ backend/
     stream.py        SSE events in the AI SDK's format
   migrations/        numbered .sql files
   tests/
-  evals/             scorer and saved results
+  evals/             dataset script, runner, scorer and saved results
 frontend/            Next.js app
 data/
   samples/           a few made-up invoices for the demo, committed

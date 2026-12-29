@@ -1,0 +1,49 @@
+{
+  "invoice": {
+    "vendor": "Krishna Industries",
+    "invoice_number": "3241",
+    "invoice_date": "2025-10-21",
+    "currency": "INR",
+    "subtotal": "125343.00",
+    "tax": "20737.60",
+    "other_charges": "0.40",
+    "total": "146081.00",
+    "line_items": [
+      {
+        "description": "Plastic Chair",
+        "quantity": "100.000",
+        "unit_price": "826.0000",
+        "amount": "82600.00"
+      },
+      {
+        "description": "Masala Tea 1kg",
+        "quantity": "25.000",
+        "unit_price": "373.6000",
+        "amount": "9340.00"
+      },
+      {
+        "description": "Toor Dal",
+        "quantity": "2.000",
+        "unit_price": "174.0000",
+        "amount": "348.00"
+      },
+      {
+        "description": "Basmati Rice 25kg Bag",
+        "quantity": "2.000",
+        "unit_price": "2105.0000",
+        "amount": "4210.00"
+      },
+      {
+        "description": "Office Table",
+        "quantity": "5.000",
+        "unit_price": "5769.0000",
+        "amount": "28845.00"
+      }
+    ]
+  },
+  "latency_ms": 4000,
+  "input_tokens": 602,
+  "output_tokens": 301,
+  "cost_usd": "0E-8",
+  "list_price_usd": "0.00019264"
+}

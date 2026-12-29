@@ -1,0 +1,43 @@
+{
+  "invoice": {
+    "vendor": "Vinayaka & Sons Pvt Ltd",
+    "invoice_number": "TI-3156",
+    "invoice_date": "2025-10-16",
+    "currency": "INR",
+    "subtotal": "101178.00",
+    "tax": "16060.54",
+    "other_charges": "0.46",
+    "total": "117239.00",
+    "line_items": [
+      {
+        "description": "Cotton Shirt",
+        "quantity": "25.000",
+        "unit_price": "662.0000",
+        "amount": "16550.00"
+      },
+      {
+        "description": "Split AC 1.5 Ton",
+        "quantity": "2.000",
+        "unit_price": "35429.0000",
+        "amount": "70858.00"
+      },
+      {
+        "description": "Ceiling Fan 1200mm",
+        "quantity": "5.000",
+        "unit_price": "2392.0000",
+        "amount": "11960.00"
+      },
+      {
+        "description": "PVC Pipe 4 inch 6m",
+        "quantity": "2.000",
+        "unit_price": "905.0000",
+        "amount": "1810.00"
+      }
+    ]
+  },
+  "latency_ms": 5295,
+  "input_tokens": 596,
+  "output_tokens": 275,
+  "cost_usd": "0E-8",
+  "list_price_usd": "0.00017922"
+}

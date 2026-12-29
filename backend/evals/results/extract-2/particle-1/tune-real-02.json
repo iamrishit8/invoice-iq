@@ -1,0 +1,25 @@
+{
+  "invoice": {
+    "vendor": "Krishna Pharma",
+    "invoice_number": "21707",
+    "invoice_date": "2022-07-19",
+    "currency": "INR",
+    "subtotal": "446.19",
+    "tax": "53.54",
+    "other_charges": "0.00",
+    "total": "500.00",
+    "line_items": [
+      {
+        "description": "EQUIREX TAB",
+        "quantity": "10.000",
+        "unit_price": "45.5300",
+        "amount": "446.19"
+      }
+    ]
+  },
+  "latency_ms": 2198,
+  "input_tokens": 1324,
+  "output_tokens": 131,
+  "cost_usd": "0E-8",
+  "list_price_usd": "0.00015818"
+}

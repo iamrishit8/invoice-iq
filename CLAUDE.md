@@ -80,6 +80,8 @@ docker compose up -d db                              # Postgres
 cd backend && uv run python -m app.migrate           # apply new migrations
 cd backend && uv run fastapi dev app/main.py         # API on :8000
 cd backend && uv run pytest                          # tests
+cd backend && uv run python -m evals.fetch_data      # download the 40 invoices
+cd backend && uv run python -m evals.run tune --report   # score saved results, no requests
 cd backend && uv run ruff check . && uv run ruff format .
 cd frontend && pnpm dev                              # UI on :3000
 ```

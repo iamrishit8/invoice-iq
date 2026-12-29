@@ -1,0 +1,31 @@
+{
+  "invoice": {
+    "vendor": "GOPINATH PHARMA",
+    "invoice_number": "T-3703 /Credit",
+    "invoice_date": "2022-11-21",
+    "currency": "INR",
+    "subtotal": "1847.88",
+    "tax": "221.76",
+    "other_charges": "0.36",
+    "total": "2070.00",
+    "line_items": [
+      {
+        "description": "MERIRAB DSR CAP",
+        "quantity": "20.000",
+        "unit_price": "62.1400",
+        "amount": "1217.94"
+      },
+      {
+        "description": "MERITHYL INJ",
+        "quantity": "20.000",
+        "unit_price": "32.1400",
+        "amount": "629.94"
+      }
+    ]
+  },
+  "latency_ms": 4754,
+  "input_tokens": 1324,
+  "output_tokens": 184,
+  "cost_usd": "0E-8",
+  "list_price_usd": "0.00018468"
+}

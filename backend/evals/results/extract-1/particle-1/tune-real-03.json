@@ -1,0 +1,25 @@
+{
+  "invoice": {
+    "vendor": "ATC PHARMA PRIVATE LIMITED",
+    "invoice_number": "DS-21-230127",
+    "invoice_date": "2022-02-24",
+    "currency": "INR",
+    "subtotal": "587.81",
+    "tax": "70.54",
+    "other_charges": "0.00",
+    "total": "658.00",
+    "line_items": [
+      {
+        "description": "KIMET XL 50MG TAB",
+        "quantity": "5.000",
+        "unit_price": "123.7500",
+        "amount": "618.75"
+      }
+    ]
+  },
+  "latency_ms": 3077,
+  "input_tokens": 1274,
+  "output_tokens": 142,
+  "cost_usd": "0E-8",
+  "list_price_usd": "0.00016018"
+}

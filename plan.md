@@ -89,7 +89,8 @@ Goal: a PDF or photo goes in, and a checked invoice comes out in Postgres.
 - [x] **1.5 Checks:** subtotal + tax + other charges must equal the total within ₹1. A mismatch or a likely duplicate marks the invoice `needs_review`
 - [x] **1.6 API:** `POST /invoices`, `GET /invoices`, `GET /invoices/{id}`, `PATCH /invoices/{id}`. Uploading the same file again returns the saved result with no LLM call
 - [x] **1.7 Invoice data:** a script downloads the chosen invoices at a fixed dataset version and generates the PDFs. Claude drafts values for the real ones and Rishit checks them
-- [ ] **1.8 Tuning run:** score the 10 tuning invoices, fix the prompt, record the result
+- [x] **1.8 Tuning run:** score the 10 tuning invoices, fix the prompt, record the result
+  - Result on 29 Dec, `extract-2`, `particle-1`: **7 of 10 fully correct** (scans 3/3, PDFs 3/3, real 1/4). Median 3.7 s an invoice. The 4 real labels still need Rishit's check. This is a tuning score, not the reported accuracy
 
 First task in 1.3: make about 12 real calls across the six models to confirm that images, structured output and tool calling work, and that reasoning really switches off. Model listings aren't proof. If the default does badly, swap it in the env file.
 
