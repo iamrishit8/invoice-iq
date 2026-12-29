@@ -2,7 +2,7 @@ import asyncio
 import datetime as dt
 import json
 
-from app.chat import GAVE_UP, ToolFinished, ToolStarted, run_chat
+from app.chat import GAVE_UP, ChatRequest, ToolFinished, ToolStarted, run_chat
 from app.db import CallRecord, create_pool
 from app.llm import LLMError, ModelInfo, TextDelta
 from tests.fakes import FakeAPI, Stream, client, http_error
@@ -108,3 +108,16 @@ def test_a_call_the_listener_abandons_is_still_logged(settings) -> None:
     asyncio.run(run())
 
     assert [r.status for r in records] == ["cancelled"]
+
+
+def test_only_recent_messages_are_sent_and_long_ones_are_cut() -> None:
+    roles = ["user", "assistant"] * 5 + ["user"]
+    messages = [
+        {"role": role, "parts": [{"type": "text", "text": f"{number} " + "x" * 5000}]}
+        for number, role in enumerate(roles)
+    ]
+    history = ChatRequest.model_validate({"messages": messages}).history()
+
+    # The last six start with an assistant reply, which is dropped.
+    assert [m["content"].split()[0] for m in history] == ["6", "7", "8", "9", "10"]
+    assert all(len(m["content"]) == 2000 for m in history)

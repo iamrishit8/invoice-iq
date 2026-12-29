@@ -57,7 +57,7 @@ If the reply fails validation, the next model gets a try, within the 3-request l
 
 ## Asking a question
 
-1. The browser sends the conversation. The backend keeps the last 6 messages.
+1. The browser sends the conversation. The backend keeps the text of the last 6 messages, up to 2,000 characters each, starting from a user message.
 2. The LLM either answers or asks for a tool.
 3. Our code validates the arguments, runs a fixed query and returns the rows as JSON.
 4. The LLM writes the answer, which streams to the browser.
