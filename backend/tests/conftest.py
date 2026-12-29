@@ -10,6 +10,7 @@ from app.migrate import migrate
 SERVER = "postgresql://invoiceiq:invoiceiq@localhost:5432"
 TEST_DATABASE = f"{SERVER}/invoiceiq_test"
 TEST_READER = "postgresql://invoiceiq_reader:invoiceiq_reader@localhost:5432/invoiceiq_test"
+ACCESS_CODE = "test-code"
 
 
 @pytest.fixture(scope="session")
@@ -25,4 +26,9 @@ def test_database() -> str:
 def settings(test_database: str) -> Iterator[Settings]:
     with psycopg.connect(test_database) as conn:
         conn.execute("TRUNCATE invoices, line_items, llm_calls CASCADE")
-    yield Settings(_env_file=None, database_url=test_database, database_readonly_url=TEST_READER)
+    yield Settings(
+        _env_file=None,
+        database_url=test_database,
+        database_readonly_url=TEST_READER,
+        access_code=ACCESS_CODE,
+    )

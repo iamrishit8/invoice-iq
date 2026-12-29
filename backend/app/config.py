@@ -21,6 +21,10 @@ class Settings(BaseSettings):
     openrouter_api_key: SecretStr = SecretStr("")
     llm_default_model: str = ""
     llm_backup_models: str = ""  # comma separated, tried in order
+    # Every request except /health must send this. The server does not start without it.
+    access_code: SecretStr = SecretStr("")
+    # The one address whose pages may call the API from a browser.
+    frontend_origin: str = "http://localhost:3000"
 
     @property
     def llm_models(self) -> list[str]:

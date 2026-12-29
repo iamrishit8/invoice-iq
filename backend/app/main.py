@@ -6,10 +6,12 @@ from uuid import UUID
 from zoneinfo import ZoneInfo
 
 from fastapi import Depends, FastAPI, HTTPException, Query, Request, Response, UploadFile
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, StreamingResponse
 from psycopg_pool import AsyncConnectionPool
 
 from app import invoices
+from app.access import HEADER, RequireAccessCode
 from app.chat import ChatRequest, run_chat
 from app.config import Settings, get_settings
 from app.db import create_pool, record_call
@@ -23,10 +25,13 @@ TIMEZONE = ZoneInfo("Asia/Kolkata")
 
 def create_app(settings: Settings | None = None, llm: LLMClient | None = None) -> FastAPI:
     """Tests pass their own settings and a fake LLM client."""
+    config = settings or get_settings()
+    access_code = config.access_code.get_secret_value()
 
     @asynccontextmanager
     async def lifespan(app: FastAPI):
-        config = settings or get_settings()
+        if not access_code:
+            raise RuntimeError("Set ACCESS_CODE in backend/.env.")
         async with (
             create_pool(config.database_url) as pool,
             create_pool(config.database_readonly_url) as readonly_pool,
@@ -42,6 +47,15 @@ def create_app(settings: Settings | None = None, llm: LLMClient | None = None) -
             yield
 
     app = FastAPI(title="InvoiceIQ", lifespan=lifespan)
+    # The last one added runs first. CORS has to wrap the access check, or the browser
+    # could not read the 401 and would report a network error.
+    app.add_middleware(RequireAccessCode, code=access_code)
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=[config.frontend_origin],
+        allow_methods=["GET", "POST", "PATCH"],
+        allow_headers=["Content-Type", HEADER],
+    )
 
     @app.exception_handler(BadFile)
     async def bad_file(_: Request, error: BadFile) -> JSONResponse:

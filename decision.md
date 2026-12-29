@@ -95,3 +95,15 @@ Each entry says what we chose, why, and what we gave up. Newest at the bottom. D
 
 **Why:** fixed SQL already stops the model writing queries. A user that can only select from `invoices` and `line_items` also covers a mistake in our own tool code. The repo is public, so the migration creates the role without a password and `migrate.py` sets it from the environment.
 **Gave up:** a second connection URL to configure, and the migrating user needs permission to create roles.
+
+### D-16: The access code is checked by middleware, before the body is read
+*Accepted, 30 Dec 2026*
+
+**Why:** a route dependency runs after FastAPI has parsed the request, so a stranger could make the server receive a 10 MB upload before being refused. The server also refuses to start with no code set, so a forgotten variable cannot leave a deployment open.
+**Gave up:** user accounts. Everyone shares one code, and it sits in the browser's local storage.
+
+### D-17: Pages fetch in the browser, with Next.js server caching switched off
+*Accepted, 30 Dec 2026*
+
+**Why:** every page shows live data from FastAPI behind a code that only the browser has, so there is nothing for Next.js to fetch or cache. The new-project template switched on `cacheComponents` and `partialPrefetching`, which add rules and give nothing here.
+**Gave up:** server rendering of the data.

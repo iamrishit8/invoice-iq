@@ -1,0 +1,25 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: light dark;
+}
+
+body {
+  font-family: system-ui, sans-serif;
+}
+
+@utility btn {
+  @apply cursor-pointer rounded-md bg-blue-600 px-3 py-1.5 text-sm font-medium text-white disabled:cursor-default disabled:opacity-50;
+}
+
+@utility btn-quiet {
+  @apply cursor-pointer rounded-md border border-gray-500/40 px-3 py-1.5 text-sm disabled:cursor-default disabled:opacity-50;
+}
+
+@utility field {
+  @apply w-full rounded-md border border-gray-500/40 bg-transparent px-2 py-1.5 text-sm;
+}
+
+@utility error-box {
+  @apply rounded-md border border-red-500/50 bg-red-500/10 px-3 py-2 text-sm;
+}

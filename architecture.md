@@ -1,6 +1,6 @@
 # InvoiceIQ: architecture
 
-This is the design doc, written before the code. **Status: Phases 0 and 1 built (upload, extraction, checks, invoice API). Phase 2 (chat) is built; frontend and deployment are planned. The access code and CORS arrive with the frontend.** Update it in the same commit as any change that makes it wrong.
+This is the design doc, written before the code. **Status: Phases 0 and 1 built (upload, extraction, checks, invoice API). Phase 2 (chat) is built. Phase 3 (frontend) is in progress; deployment is planned.** Update it in the same commit as any change that makes it wrong.
 
 ## Overview
 
@@ -13,7 +13,7 @@ flowchart LR
     A -->|llm.py only| O[OpenRouter]
 ```
 
-FastAPI owns all logic, the database and the OpenRouter key. The frontend only displays things. The browser calls FastAPI directly, sending an access code in a header, and CORS allows only the frontend's address.
+FastAPI owns all logic, the database and the OpenRouter key. The frontend only displays things. The browser calls FastAPI directly, sending an access code in the `X-Access-Code` header, and CORS allows only the frontend's address (`FRONTEND_ORIGIN`). Every path except `/health` needs the code, and the server does not start without `ACCESS_CODE` set. The frontend keeps the code in the browser's local storage.
 
 ## Folders
 
@@ -22,6 +22,7 @@ backend/
   app/
     main.py          app setup, CORS, access code, routes
     config.py        settings from environment variables
+    access.py        access code check
     db.py            connection pool and call log
     migrate.py       applies new .sql files, recorded in schema_migrations
     schemas.py       Pydantic models
@@ -36,7 +37,10 @@ backend/
   migrations/        numbered .sql files
   tests/
   evals/             dataset script, runner, scorer and saved results
-frontend/            Next.js app
+frontend/src/        Next.js app
+  app/               pages
+  components/        shared pieces of UI
+  lib/               API calls and small functions, with their tests
 data/
   samples/           a few made-up invoices for the demo, committed
   labels/            correct values and dataset versions, committed

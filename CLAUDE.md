@@ -84,6 +84,7 @@ cd backend && uv run python -m evals.fetch_data      # download the 40 invoices
 cd backend && uv run python -m evals.run tune --report   # score saved results, no requests
 cd backend && uv run ruff check . && uv run ruff format .
 cd frontend && pnpm dev                              # UI on :3000
+cd frontend && pnpm test && pnpm typecheck && pnpm lint
 ```
 
 ## Code style

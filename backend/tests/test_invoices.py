@@ -6,6 +6,7 @@ from fastapi.testclient import TestClient
 from app.db import create_pool, record_call
 from app.llm import LLMClient, ModelInfo
 from app.main import create_app
+from tests.conftest import ACCESS_CODE
 from tests.fakes import FakeAPI, http_error, reply
 from tests.helpers import pdf_bytes
 
@@ -41,7 +42,8 @@ class App:
                 return await record_call(pool, call)
 
         llm = LLMClient(["fake:free"], {"fake:free": ModelInfo()}, self.api, record)
-        self.client = TestClient(create_app(self.settings, llm))
+        headers = {"X-Access-Code": ACCESS_CODE}
+        self.client = TestClient(create_app(self.settings, llm), headers=headers)
         return self.client.__enter__()
 
     def __exit__(self, *error) -> None:
