@@ -4,9 +4,10 @@ import datetime as dt
 import json
 from collections.abc import AsyncIterator
 from dataclasses import dataclass
-from typing import Any
+from typing import Any, Literal
 
 from psycopg_pool import AsyncConnectionPool
+from pydantic import BaseModel, Field, model_validator
 
 from app.llm import LLMClient, TextDelta
 from app.tools import run_tool, tool_definitions
@@ -31,6 +32,41 @@ Reply briefly, in plain text without Markdown."""
 GAVE_UP = "I couldn't finish that within the request limit. Please ask a narrower question."
 
 
+class MessagePart(BaseModel):
+    type: str
+    text: str = ""
+
+
+class Message(BaseModel):
+    """A message as the AI SDK's useChat sends it. Its other fields are ignored."""
+
+    role: Literal["user", "assistant"]  # a browser cannot add a system message
+    parts: list[MessagePart] = Field(max_length=100)
+
+    @property
+    def text(self) -> str:
+        return "".join(part.text for part in self.parts if part.type == "text").strip()
+
+
+class ChatRequest(BaseModel):
+    messages: list[Message] = Field(min_length=1, max_length=200)
+
+    @model_validator(mode="after")
+    def ends_with_a_question(self) -> "ChatRequest":
+        if self.messages[-1].role != "user" or not self.messages[-1].text:
+            raise ValueError("the last message must be a question from the user")
+        return self
+
+    def history(self) -> list[dict]:
+        """Text only: old tool results are not sent again."""
+        return [{"role": m.role, "content": m.text} for m in self.messages if m.text]
+
+
+@dataclass(frozen=True)
+class NewStep:
+    """One model call, with the tools it asked for, is about to start."""
+
+
 @dataclass(frozen=True)
 class ToolStarted:
     call_id: str
@@ -44,7 +80,7 @@ class ToolFinished:
     output: dict
 
 
-ChatEvent = TextDelta | ToolStarted | ToolFinished
+ChatEvent = NewStep | TextDelta | ToolStarted | ToolFinished
 
 
 async def run_chat(
@@ -59,6 +95,7 @@ async def run_chat(
     messages = [{"role": "system", "content": system}, *history]
     used = 0
     while used < MAX_CALLS:
+        yield NewStep()
         turn = None
         async for event in llm.stream(
             purpose="chat",

@@ -1,17 +1,24 @@
+import datetime as dt
 from contextlib import asynccontextmanager
 from functools import partial
 from typing import Annotated, Literal
 from uuid import UUID
+from zoneinfo import ZoneInfo
 
 from fastapi import Depends, FastAPI, HTTPException, Query, Request, Response, UploadFile
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, StreamingResponse
 from psycopg_pool import AsyncConnectionPool
 
 from app import invoices
+from app.chat import ChatRequest, run_chat
 from app.config import Settings, get_settings
 from app.db import create_pool, record_call
 from app.ingest import MAX_BYTES, BadFile
 from app.llm import LLMClient, LLMError, QuotaExhausted, create_api, load_catalog
+from app.stream import HEADERS, ui_message_stream
+
+# The users are in India, and a server elsewhere would be a day behind for part of each day.
+TIMEZONE = ZoneInfo("Asia/Kolkata")
 
 
 def create_app(settings: Settings | None = None, llm: LLMClient | None = None) -> FastAPI:
@@ -20,8 +27,12 @@ def create_app(settings: Settings | None = None, llm: LLMClient | None = None) -
     @asynccontextmanager
     async def lifespan(app: FastAPI):
         config = settings or get_settings()
-        async with create_pool(config.database_url) as pool:
+        async with (
+            create_pool(config.database_url) as pool,
+            create_pool(config.database_readonly_url) as readonly_pool,
+        ):
             app.state.pool = pool
+            app.state.readonly_pool = readonly_pool
             app.state.llm = llm or LLMClient(
                 config.llm_models,
                 await load_catalog(config.llm_models),
@@ -49,6 +60,18 @@ def create_app(settings: Settings | None = None, llm: LLMClient | None = None) -
         return request.app.state.pool
 
     Pool = Annotated[AsyncConnectionPool, Depends(get_pool)]
+
+    @app.post("/chat")
+    async def chat(body: ChatRequest, request: Request) -> StreamingResponse:
+        events = run_chat(
+            request.app.state.llm,
+            request.app.state.readonly_pool,
+            body.history(),
+            dt.datetime.now(TIMEZONE).date(),
+        )
+        return StreamingResponse(
+            ui_message_stream(events), media_type="text/event-stream", headers=HEADERS
+        )
 
     @app.post("/invoices", status_code=201)
     async def upload_invoice(

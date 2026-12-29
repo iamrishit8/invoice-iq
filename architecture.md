@@ -1,6 +1,6 @@
 # InvoiceIQ: architecture
 
-This is the design doc, written before the code. **Status: Phases 0 and 1 built (upload, extraction, checks, invoice API). Chat, frontend and deployment are planned. The access code and CORS arrive with the frontend.** Update it in the same commit as any change that makes it wrong.
+This is the design doc, written before the code. **Status: Phases 0 and 1 built (upload, extraction, checks, invoice API). Chat is being built; frontend and deployment are planned. The access code and CORS arrive with the frontend.** Update it in the same commit as any change that makes it wrong.
 
 ## Overview
 
@@ -76,6 +76,8 @@ The tools connect as `invoiceiq_reader`, which can select from `invoices` and `l
 Vendor matching ignores case and accepts part of a name. Every result includes the vendor names that matched, so the answer can say which "Acme" it counted.
 
 ### Stream format
+
+`POST /chat` takes `{"messages": [...]}` as `useChat` sends it. Only the text parts are used, and only `user` and `assistant` roles are accepted. A failure after the response has started is sent as an `error` event, followed by `[DONE]`.
 
 The response has the header `x-vercel-ai-ui-message-stream: v1`. Each event is `data: {json}` followed by a blank line:
 
