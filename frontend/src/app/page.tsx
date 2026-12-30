@@ -45,7 +45,7 @@ export default function UploadPage() {
   }
 
   return (
-    <div className="space-y-4">
+    <div className="band space-y-4">
       <h1 className="text-2xl font-semibold">Upload an invoice</h1>
       <p className="text-sm text-gray-500">
         The free model hosts may keep what they receive. Upload public or made-up invoices only,

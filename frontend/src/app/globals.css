@@ -1,25 +1,68 @@
 @import "tailwindcss";
 
+/* Dark only, so there is one set of colours. */
+@theme inline {
+  --color-base: #090a0c;
+  --color-panel: #0e1014;
+  --color-raised: #15181e;
+  --color-line: #23272f;
+  --color-line-strong: #3b414d;
+  --color-paper: #f3f2ee;
+  --color-muted: #9ca2ad;
+  --color-coral: #ff6a55;
+  --color-ok: #6fd39a;
+  --color-warn: #f2b54a;
+
+  --font-sans: var(--font-instrument), system-ui, sans-serif;
+  --font-mono: var(--font-martian), ui-monospace, monospace;
+}
+
 :root {
-  color-scheme: light dark;
+  color-scheme: dark;
 }
 
 body {
-  font-family: system-ui, sans-serif;
+  background: var(--color-base);
+  color: var(--color-paper);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-coral);
+  outline-offset: 2px;
+}
+
+::selection {
+  background: var(--color-coral);
+  color: var(--color-base);
+}
+
+/* The framed column that the whole site sits in. */
+@utility frame {
+  @apply relative mx-3 border-x border-line sm:mx-8 xl:mx-auto xl:w-full xl:max-w-[1240px];
+}
+
+/* One band of the frame. */
+@utility band {
+  @apply px-5 py-8 sm:px-10 sm:py-10;
+}
+
+/* Small uppercase label. */
+@utility label {
+  @apply font-mono text-[0.625rem] leading-relaxed tracking-[0.12em] text-muted uppercase;
 }
 
 @utility btn {
-  @apply cursor-pointer rounded-md bg-blue-600 px-3 py-1.5 text-sm font-medium text-white disabled:cursor-default disabled:opacity-50;
+  @apply inline-flex cursor-pointer items-center justify-center gap-3 border border-paper bg-paper px-4 py-2 text-sm font-semibold text-base transition-colors hover:border-coral hover:bg-coral disabled:cursor-default disabled:opacity-40 disabled:hover:border-paper disabled:hover:bg-paper;
 }
 
 @utility btn-quiet {
-  @apply cursor-pointer rounded-md border border-gray-500/40 px-3 py-1.5 text-sm disabled:cursor-default disabled:opacity-50;
+  @apply inline-flex cursor-pointer items-center justify-center gap-3 border border-line-strong px-3 py-2 text-sm transition-colors hover:border-coral hover:text-coral disabled:cursor-default disabled:opacity-40 disabled:hover:border-line-strong disabled:hover:text-paper;
 }
 
 @utility field {
-  @apply w-full rounded-md border border-gray-500/40 bg-transparent px-2 py-1.5 text-sm;
+  @apply w-full min-w-0 border border-line-strong bg-base px-3 py-2 text-sm placeholder:text-muted focus:border-coral;
 }
 
 @utility error-box {
-  @apply rounded-md border border-red-500/50 bg-red-500/10 px-3 py-2 text-sm;
+  @apply border border-l-4 border-coral/60 bg-coral/10 px-4 py-3 text-sm;
 }

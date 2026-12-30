@@ -42,7 +42,7 @@ export default function CallsPage() {
   useEffect(load, [load]);
 
   return (
-    <div className="space-y-4">
+    <div className="band space-y-4">
       <div className="flex items-center justify-between">
         <h1 className="text-2xl font-semibold">Model calls</h1>
         <button className="btn-quiet" onClick={load}>

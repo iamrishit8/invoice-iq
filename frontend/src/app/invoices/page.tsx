@@ -34,7 +34,7 @@ export default function InvoicesPage() {
   }, [status]);
 
   return (
-    <div className="space-y-4">
+    <div className="band space-y-4">
       <h1 className="text-2xl font-semibold">Invoices</h1>
       <div className="flex gap-2">
         {FILTERS.map(([value, label]) => (

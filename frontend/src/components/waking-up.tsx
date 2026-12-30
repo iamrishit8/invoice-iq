@@ -23,7 +23,11 @@ export function WakingUp() {
 
   if (!slow) return null;
   return (
-    <p role="status" className="bg-blue-500/15 px-4 py-2 text-center text-sm">
+    <p
+      role="status"
+      className="flex items-center justify-center gap-3 border-b border-coral/40 bg-coral/10 px-4 py-2 text-center text-sm"
+    >
+      <span aria-hidden className="size-1.5 shrink-0 bg-coral motion-safe:animate-pulse" />
       The server is waking up. This can take about a minute.
     </p>
   );

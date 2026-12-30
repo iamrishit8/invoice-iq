@@ -39,7 +39,7 @@ export function InvoicePage({ id }: { id: string }) {
   if (error) return <p className="error-box">{error}</p>;
   if (!invoice) return <p className="text-sm">Loading…</p>;
   return (
-    <div className="space-y-6">
+    <div className="band space-y-6">
       <InvoiceView invoice={invoice} />
       {version > 0 && <p className="text-sm">Saved.</p>}
       {invoice.is_demo ? (

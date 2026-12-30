@@ -34,7 +34,7 @@ export default function ChatPage() {
   }
 
   return (
-    <div className="space-y-4">
+    <div className="band space-y-4">
       <h1 className="text-2xl font-semibold">Ask about your invoices</h1>
       <div className="space-y-2">
         <p className="text-sm text-gray-500">

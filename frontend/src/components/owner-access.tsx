@@ -37,14 +37,14 @@ export function OwnerAccess() {
   if (code === undefined) return null;
   if (code !== null) {
     return (
-      <button className="cursor-pointer underline" onClick={() => switchTo(null)}>
+      <button className="cursor-pointer underline underline-offset-4 hover:text-coral" onClick={() => switchTo(null)}>
         Leave owner mode
       </button>
     );
   }
   if (!open) {
     return (
-      <button className="cursor-pointer underline" onClick={() => setOpen(true)}>
+      <button className="cursor-pointer underline underline-offset-4 hover:text-coral" onClick={() => setOpen(true)}>
         Owner access
       </button>
     );
