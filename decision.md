@@ -161,3 +161,9 @@ Each entry says what we chose, why, and what we gave up. Newest at the bottom. D
 
 **Why:** the app is public, so the code could be guessed at without end. Five wrong codes in 15 minutes from one address stop further tries. One server process makes a dictionary enough.
 **Gave up:** the count is lost on a restart or sleep, someone with many addresses gets more guesses, and the owner is locked out too if someone on the same network guessed. The code must still be long and random.
+
+### D-27: A static landing page, one dark theme and hand-made drawings
+*Accepted, 31 Dec 2026*
+
+**Why:** the free API takes about a minute to wake, so the first page must not depend on it. The drawings are inline SVG built from a few lines of projection maths, so they need no library or image file and stay sharp.
+**Gave up:** a light theme, and figures that update by themselves: the accuracy numbers on the landing page are typed in, and must be changed with the README after a new run.

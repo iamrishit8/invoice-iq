@@ -2,7 +2,7 @@
 
 /* Dark only, so there is one set of colours. */
 @theme inline {
-  --color-base: #090a0c;
+  --color-ink: #090a0c;
   --color-panel: #0e1014;
   --color-raised: #15181e;
   --color-line: #23272f;
@@ -22,7 +22,7 @@
 }
 
 body {
-  background: var(--color-base);
+  background: var(--color-ink);
   color: var(--color-paper);
 }
 
@@ -33,7 +33,7 @@ body {
 
 ::selection {
   background: var(--color-coral);
-  color: var(--color-base);
+  color: var(--color-ink);
 }
 
 /* The framed column that the whole site sits in. */
@@ -52,7 +52,7 @@ body {
 }
 
 @utility btn {
-  @apply inline-flex cursor-pointer items-center justify-center gap-3 border border-paper bg-paper px-4 py-2 text-sm font-semibold text-base transition-colors hover:border-coral hover:bg-coral disabled:cursor-default disabled:opacity-40 disabled:hover:border-paper disabled:hover:bg-paper;
+  @apply inline-flex cursor-pointer items-center justify-center gap-3 border border-paper bg-paper px-4 py-2 text-sm font-semibold text-ink transition-colors hover:border-coral hover:bg-coral disabled:cursor-default disabled:opacity-40 disabled:hover:border-paper disabled:hover:bg-paper;
 }
 
 @utility btn-quiet {
@@ -60,9 +60,184 @@ body {
 }
 
 @utility field {
-  @apply w-full min-w-0 border border-line-strong bg-base px-3 py-2 text-sm placeholder:text-muted focus:border-coral;
+  @apply w-full min-w-0 border border-line-strong bg-ink px-3 py-2 text-sm placeholder:text-muted focus:border-coral;
 }
 
 @utility error-box {
   @apply border border-l-4 border-coral/60 bg-coral/10 px-4 py-3 text-sm;
+}
+
+/*
+ * The drawings. Every animation is opt-in, so with reduced motion each one is a still picture.
+ * The hero runs one eight-second story: the sheet drops into the check layer, the tick is drawn,
+ * rows fall out of the bottom and the blocks they land on light up.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  .hero-sheet {
+    animation: sheet 8s ease-in-out infinite;
+  }
+  .hero-flash {
+    animation: flash 8s ease-out infinite;
+  }
+  .hero-tick {
+    stroke-dasharray: 1;
+    animation: tick 8s ease-in-out infinite;
+  }
+  .hero-scan {
+    animation: scan 4s ease-in-out infinite alternate;
+  }
+  .hero-row {
+    animation: row 8s ease-in infinite backwards;
+  }
+  /* Each row falls as far as its own block is deep. */
+  .hero-row-1 {
+    --drop: 38px;
+  }
+  .hero-row-2 {
+    --drop: 42px;
+    animation-delay: 0.25s;
+  }
+  .hero-row-3 {
+    --drop: 40px;
+    animation-delay: 0.5s;
+  }
+  .hero-lid {
+    animation: lid 8s ease-out infinite;
+  }
+  .hero-lid-2 {
+    animation-delay: 0.25s;
+  }
+  .hero-lid-3 {
+    animation-delay: 0.5s;
+  }
+  .float {
+    animation: float 4s ease-in-out infinite alternate;
+  }
+  .float-2 {
+    animation-delay: -1.3s;
+  }
+  .float-3 {
+    animation-delay: -2.6s;
+  }
+  .read-scan {
+    animation: read-scan 3.6s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes sheet {
+  0% {
+    opacity: 0;
+    transform: translateY(-20px);
+  }
+  10%,
+  30% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  46% {
+    opacity: 1;
+    transform: translateY(105px);
+  }
+  54%,
+  90% {
+    opacity: 0;
+    transform: translateY(135px);
+  }
+  91%,
+  100% {
+    opacity: 0;
+    transform: translateY(-20px);
+  }
+}
+
+@keyframes flash {
+  0%,
+  44%,
+  72%,
+  100% {
+    opacity: 0;
+  }
+  54% {
+    opacity: 1;
+  }
+}
+
+@keyframes tick {
+  0%,
+  46% {
+    stroke-dashoffset: 1;
+    opacity: 0;
+  }
+  47% {
+    opacity: 1;
+  }
+  58%,
+  92% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 0;
+  }
+}
+
+@keyframes scan {
+  from {
+    transform: translateY(-68px);
+  }
+  to {
+    transform: translateY(68px);
+  }
+}
+
+@keyframes row {
+  0%,
+  54% {
+    opacity: 0;
+    transform: translateY(-22px);
+  }
+  60% {
+    opacity: 1;
+  }
+  74% {
+    opacity: 1;
+    transform: translateY(var(--drop));
+  }
+  80%,
+  100% {
+    opacity: 0;
+    transform: translateY(var(--drop));
+  }
+}
+
+@keyframes lid {
+  0%,
+  72%,
+  94%,
+  100% {
+    opacity: 0;
+  }
+  78% {
+    opacity: 0.85;
+  }
+}
+
+@keyframes float {
+  from {
+    transform: translateY(-4px);
+  }
+  to {
+    transform: translateY(4px);
+  }
+}
+
+/* Along the page from top to bottom: down and to the left on screen. */
+@keyframes read-scan {
+  from {
+    transform: translate(9px, -5px);
+  }
+  to {
+    transform: translate(-78px, 45px);
+  }
 }

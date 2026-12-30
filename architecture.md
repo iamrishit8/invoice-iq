@@ -172,11 +172,14 @@ Field meanings:
 
 | Page | What it does |
 |---|---|
-| `/` | Uploads a file and shows the extracted fields and review flags |
+| `/` | Landing page, built ahead of time, so it shows while the API sleeps: how it works, the measured accuracy (copied from the README) and the known limits |
+| `/upload` | Uploads a file or a sample and shows the extracted fields and review flags |
 | `/invoices` | Lists invoices, filtered by status |
 | `/invoices/[id]` | Shows one invoice with a correction form that sends only the changed fields |
 | `/chat` | `useChat` reading the stream from `POST /chat`, showing each tool's arguments and result. Answers are plain text. Suggested questions replay saved answers |
 | `/calls` | The last 100 rows of `llm_calls` and the free requests left today |
+
+The look is dark only: design tokens in `app/globals.css`, fonts served from the app itself by `next/font`, and drawings made as inline SVG from one isometric projection (`lib/iso.ts`). Their animations are CSS and do not run when the system asks for reduced motion.
 
 Every page pings `/health` once on load. If that takes over 3 seconds, a banner says the server is waking up.
 

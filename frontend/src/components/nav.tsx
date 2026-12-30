@@ -41,8 +41,9 @@ export function Nav() {
           })}
         </div>
         <Link
-          href="/"
-          className="ml-auto flex h-12 items-center gap-5 bg-paper px-5 text-base hover:bg-coral sm:ml-0"
+          href="/upload"
+          aria-current={pathname === "/upload" ? "page" : undefined}
+          className="ml-auto flex h-12 items-center gap-5 bg-paper px-5 text-ink hover:bg-coral sm:ml-0"
         >
           Upload <span aria-hidden>›</span>
         </Link>

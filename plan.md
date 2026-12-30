@@ -191,7 +191,7 @@ Render's free tier sleeps after 15 idle minutes and takes about a minute to wake
 ## Phase 8: Dark redesign
 
 - [x] **8.1 Design system** and app shell
-- [ ] **8.2 Landing page** with an animated drawing; upload moves to `/upload`
+- [x] **8.2 Landing page** with an animated drawing; upload moves to `/upload`
 - [ ] **8.3 App pages** restyled, usable on a phone
 
 **Done when:** every page works at desktop and phone widths.
