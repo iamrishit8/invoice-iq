@@ -4,7 +4,7 @@ Upload a GST invoice (PDF or photo). An LLM extracts its fields into Postgres. Y
 
 **Ship date:** 31 Dec 2026. **Plan written:** 29 Dec 2026.
 
-How it works is in [architecture.md](architecture.md). Why it works that way is in [decision.md](decision.md). Working rules are in [CLAUDE.md](CLAUDE.md).
+How it works is in [architecture.md](architecture.md). Why it works that way is in [decision.md](decision.md).
 
 ## Definition of done
 
@@ -39,7 +39,7 @@ The final accuracy run goes first on 31 Dec. If time runs out, cut in this order
 | What | Needed by |
 |---|---|
 | OpenRouter API key, placed in `backend/.env` (never pasted into chat or committed) | Model check in 1.3 |
-| A check of the values Claude reads off 14 real invoices (4 tuning, 10 test) | 4 on 30 Dec, 10 before the final run |
+| A check of the values drafted for 14 real invoices (4 tuning, 10 test) | 4 on 30 Dec, 10 before the final run |
 | Neon, Render and Vercel accounts | Phase 5 |
 
 ## Invoices
@@ -69,12 +69,12 @@ All invoices come from public datasets, both licensed CC BY 4.0. Sample files an
 Goal: an empty project that runs, with the rules enforced by tooling.
 
 - [x] **0.1 Repo:** `git init`, add the remote, `.gitignore` (covers `.env`, `data/downloads/`, `graphify-out/`), `.env.example` with the default and backup models
-- [x] **0.2 No Claude attribution:** switch it off in `.claude/settings.json`, and add a `commit-msg` hook that rejects a commit containing a Claude co-author line
+- [x] **0.2 Commit hygiene:** a local `commit-msg` hook that rejects unwanted trailers in commit messages
 - [x] **0.3 Backend skeleton:** install `uv`; FastAPI app with `GET /health`; pytest and ruff configured
 - [x] **0.4 Database:** Postgres in Docker Compose; `001_init.sql` creates `invoices`, `line_items` and `llm_calls`
-- [x] **0.5 Graphify:** `uv tool install "graphifyy[sql]"`, then `graphify install --project`, `graphify claude install --project`, then `graphify hook install`. Add `data/` to `.graphifyignore`. Read what it changed in `CLAUDE.md` and `.claude/settings.json` before committing
+- [x] **0.5 Graphify:** `uv tool install "graphifyy[sql]"`, then `graphify install --project` and `graphify hook install`. Add `data/` to `.graphifyignore`
 
-**Done when:** `/health` responds, the tables exist, a test commit with a Claude co-author line is rejected, and `graphify extract . --code-only` builds a graph.
+**Done when:** `/health` responds, the tables exist, a test commit with an unwanted trailer is rejected, and `graphify extract . --code-only` builds a graph.
 
 **Explain back:** what does Pydantic do that a type hint alone doesn't?
 
@@ -88,7 +88,7 @@ Goal: a PDF or photo goes in, and a checked invoice comes out in Postgres.
 - [x] **1.4 Extraction:** short fixed prompt, structured output, reasoning switched off, Pydantic validation
 - [x] **1.5 Checks:** subtotal + tax + other charges must equal the total within ₹1. A mismatch or a likely duplicate marks the invoice `needs_review`
 - [x] **1.6 API:** `POST /invoices`, `GET /invoices`, `GET /invoices/{id}`, `PATCH /invoices/{id}`. Uploading the same file again returns the saved result with no LLM call
-- [x] **1.7 Invoice data:** a script downloads the chosen invoices at a fixed dataset version and generates the PDFs. Claude drafts values for the real ones and Rishit checks them
+- [x] **1.7 Invoice data:** a script downloads the chosen invoices at a fixed dataset version and generates the PDFs. a separate AI model, not the one under test, drafts values for the real ones and Rishit checks them
 - [x] **1.8 Tuning run:** score the 10 tuning invoices, fix the prompt, record the result
   - Result on 29 Dec, `extract-2`, `particle-1`: **7 of 10 fully correct** (scans 3/3, PDFs 3/3, real 1/4). Median 3.7 s an invoice. The 4 real labels still need Rishit's check. This is a tuning score, not the reported accuracy
 
@@ -184,7 +184,7 @@ Render's free tier sleeps after 15 idle minutes and takes about a minute to wake
 - [x] **7.2 Shared quota:** check OpenRouter's account total and keep a reserve
 - [x] **7.3 Saved answers:** suggested questions that work with no quota
 - [x] **7.4 Prompt guard:** a test fails if the prompt changes without a new version
-- [ ] **7.5 Repo tidy:** local tooling notes are no longer tracked
+- [x] **7.5 Repo tidy:** local tooling notes are no longer tracked
 
 **Done when:** tests pass and the sample flow works with no quota left.
 

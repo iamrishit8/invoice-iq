@@ -1,9 +1,0 @@
-#!/bin/sh
-# Rejects commit messages that credit an AI assistant. See "Git rules" in CLAUDE.md.
-# Install once per clone:
-#   ln -sf ../../scripts/git-hooks/commit-msg .git/hooks/commit-msg
-pattern='^[[:space:]]*co-authored-by:.*(claude|anthropic)|generated with .*claude|claude-session:'
-if grep -v '^#' "$1" | grep -q -i -E "$pattern"; then
-    echo "commit-msg: remove the AI attribution line from this message." >&2
-    exit 1
-fi

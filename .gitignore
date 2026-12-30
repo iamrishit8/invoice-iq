@@ -16,10 +16,4 @@ __pycache__/
 node_modules/
 .next/
 
-# local tooling
-.claude/settings.local.json
 .DS_Store
-
-# Graphify skill copy: recreate with `graphify install --project`
-.claude/skills/
-.claude/CLAUDE.md
