@@ -98,7 +98,7 @@ export default function ChatPage() {
               </div>
             )}
             {messages.map((message) => (
-              <Message key={message.id} message={message} />
+              <Message key={message.id} message={message} live={busy && message === messages.at(-1)} />
             ))}
             {status === "submitted" && (
               <p className="label flex items-center gap-3">
@@ -142,7 +142,7 @@ export default function ChatPage() {
   );
 }
 
-function Message({ message }: { message: UIMessage }) {
+function Message({ message, live }: { message: UIMessage; live: boolean }) {
   const mine = message.role === "user";
   const saved = (message.metadata as SavedMetadata | undefined)?.savedOn;
 
@@ -170,11 +170,12 @@ function Message({ message }: { message: UIMessage }) {
           );
         }
         if (isToolUIPart(part)) {
-          const running = part.state !== "output-available";
+          // A tool with no result is only still running while its answer is arriving.
+          const label = part.state === "output-available" ? "Ran" : live ? "Running" : "Did not finish";
           return (
             <details key={index} className="border border-line bg-panel text-xs">
               <summary className="cursor-pointer px-3 py-2 -outline-offset-2 hover:text-coral">
-                {running ? "Running" : "Ran"} <code className="font-mono text-coral">{getToolName(part)}</code>
+                {label} <code className="font-mono text-coral">{getToolName(part)}</code>
               </summary>
               <pre className="max-h-64 overflow-auto border-t border-line p-3 font-mono text-[0.6875rem] leading-relaxed text-muted">
                 {JSON.stringify({ arguments: part.input, result: part.output }, null, 2)}
