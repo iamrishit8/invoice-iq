@@ -51,7 +51,7 @@ async def take(
         if by_visitor >= visitor_limit:
             raise QuotaExhausted(
                 f"You have used your {visitor_limit} {kind}s for today. It resets at 05:30 IST. "
-                "The samples still work."
+                "The samples and the suggested questions still work."
             )
         if by_ip >= ip_limit:
             raise QuotaExhausted(

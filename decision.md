@@ -149,3 +149,9 @@ Each entry says what we chose, why, and what we gave up. Newest at the bottom. D
 
 **Why:** the local count only knows what this app spent. The account's own figure, read from OpenRouter, also includes development and accuracy runs, so visitors cannot use the last requests of the day.
 **Gave up:** up to 10 requests a day that visitors could have used, and one quick extra call before a model is asked. The check is not exact: requests arriving together can dip into the reserve.
+
+### D-25: Suggested questions replay recorded answers
+*Accepted, 31 Dec 2026*
+
+**Why:** the chat is the part of the demo most likely to meet a busy model or an empty quota. A real answer, recorded once and labelled as saved, still shows what the tools do.
+**Gave up:** a live model call behind those buttons, and they cover only the demo invoices, not a visitor's uploads. If the demo data changes, they must be recorded again, and a test says so.

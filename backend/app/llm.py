@@ -27,8 +27,8 @@ BUSY_WAIT_SECONDS = 5
 QUOTA_CACHE_SECONDS = 5
 QUOTA_TIMEOUT_SECONDS = 5  # a slow answer must not hold up an upload
 BUSY_MESSAGE = (
-    "The free models are busy right now. Try again in a few minutes, or use a sample, "
-    "which needs no model."
+    "The free models are busy right now. Try again in a few minutes. The samples and the "
+    "suggested questions still work."
 )
 
 log = logging.getLogger(__name__)

@@ -42,7 +42,7 @@ async def check_shared_quota(llm: LLMClient, reserve: int) -> None:
     if quota and quota.get("remaining", reserve + 1) <= reserve:
         raise QuotaExhausted(
             "Today's shared free requests are nearly used up. They reset at 05:30 IST. "
-            "The samples still work."
+            "The samples and the suggested questions still work."
         )
 
 

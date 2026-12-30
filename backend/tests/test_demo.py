@@ -14,6 +14,7 @@ from tests.test_invoices import App, upload
 from tests.test_tools import call
 
 PUBLIC = Path(__file__).resolve().parents[2] / "frontend" / "public" / "samples"
+SAVED_ANSWERS = PUBLIC.parents[1] / "src" / "lib" / "saved-answers.json"
 THEIRS = {"X-Visitor-Id": str(OTHER_VISITOR)}
 
 
@@ -97,3 +98,24 @@ def test_a_hidden_row_holding_a_sample_does_not_block_or_become_the_sample(setti
             (entry["sha256"],),
         ).fetchall()
     assert rows == [("Old upload", False), ("Sample Paper Mart", True)]
+
+
+def test_the_saved_answers_still_match_what_the_tools_return(settings) -> None:
+    """They are replayed as recorded, so they must not drift from the demo invoices."""
+    seed(settings.database_url)
+    answers = json.loads(SAVED_ANSWERS.read_text())
+    ran = [part for answer in answers for part in answer["parts"] if part["type"] == "tool"]
+
+    assert ran
+    for part in ran:
+        output = call(settings, part["name"], part["input"], VISITOR)
+        assert without_ids(output) == without_ids(part["output"])
+
+
+def without_ids(value):
+    """Ids and save times differ from one database to the next."""
+    if isinstance(value, dict):
+        return {k: without_ids(v) for k, v in value.items() if k not in ("id", "created_at")}
+    if isinstance(value, list):
+        return [without_ids(item) for item in value]
+    return value

@@ -5,6 +5,7 @@ import { DefaultChatTransport, getToolName, isToolUIPart, type UIMessage } from 
 import { useState } from "react";
 
 import { API_URL, apiFetch } from "@/lib/api";
+import { SAVED_ANSWERS, savedMessages, type SavedAnswer, type SavedMetadata } from "@/lib/saved";
 
 // FastAPI runs the tool loop, so the SDK is only used to read the stream.
 const transport = new DefaultChatTransport({
@@ -13,14 +14,10 @@ const transport = new DefaultChatTransport({
   fetch: (input, init) => apiFetch(String(input), init),
 });
 
-const EXAMPLES = [
-  "How much did we spend in December 2025?",
-  "Which vendors did we pay the most?",
-  "Which invoices need review?",
-];
-
 export default function ChatPage() {
-  const { messages, sendMessage, status, stop, error } = useChat({ transport });
+  const { messages, setMessages, sendMessage, status, stop, error, clearError } = useChat({
+    transport,
+  });
   const [input, setInput] = useState("");
   const busy = status === "submitted" || status === "streaming";
 
@@ -30,18 +27,33 @@ export default function ChatPage() {
     setInput("");
   }
 
+  // Shown from the saved copy: nothing is sent, so it works with no quota and the server asleep.
+  function replay(answer: SavedAnswer) {
+    clearError();
+    setMessages((current) => [...current, ...savedMessages(answer, crypto.randomUUID())]);
+  }
+
   return (
     <div className="space-y-4">
       <h1 className="text-2xl font-semibold">Ask about your invoices</h1>
-      {messages.length === 0 && (
+      <div className="space-y-2">
+        <p className="text-sm text-gray-500">
+          Suggested questions about the sample invoices. Their answers are saved, so they use no
+          quota.
+        </p>
         <div className="flex flex-wrap gap-2">
-          {EXAMPLES.map((example) => (
-            <button key={example} className="btn-quiet" onClick={() => ask(example)}>
-              {example}
+          {SAVED_ANSWERS.map((answer) => (
+            <button
+              key={answer.question}
+              className="btn-quiet"
+              disabled={busy}
+              onClick={() => replay(answer)}
+            >
+              {answer.question}
             </button>
           ))}
         </div>
-      )}
+      </div>
 
       <div className="space-y-4" aria-live="polite">
         {messages.map((message) => (
@@ -82,9 +94,15 @@ export default function ChatPage() {
 
 function Message({ message }: { message: UIMessage }) {
   const mine = message.role === "user";
+  const saved = (message.metadata as SavedMetadata | undefined)?.savedOn;
 
   return (
     <div className={mine ? "ml-auto w-fit max-w-[85%] rounded-lg bg-blue-500/15 px-3 py-2" : ""}>
+      {saved && (
+        <p className="mb-1 text-xs font-semibold text-gray-500">
+          Saved answer, recorded on {saved} over the sample invoices only. No model was asked.
+        </p>
+      )}
       {message.parts.map((part, index) => {
         if (part.type === "text") {
           // Plain text on purpose: no HTML or Markdown from a model that has read invoices.

@@ -54,6 +54,10 @@ The five made-up PDFs in `data/samples/` were each extracted once by `evals/make
 
 The same PDFs are served from `frontend/public/samples/`. Uploading one matches the demo row by its hash, so it costs no request, and the UI says the result was saved. A test checks that the three copies (sample, served file, saved hash) agree.
 
+### Saved answers
+
+The chat page offers suggested questions whose answers were recorded from real runs over the demo invoices, by `evals/record_answers.py`, and are committed in `frontend/src/lib/saved-answers.json`. Clicking one adds the question and the saved answer to the conversation, with the tools that ran and a "Saved answer" label. Nothing is sent, so it works with no quota and with the API asleep. A test reruns each recorded tool call on the demo invoices and fails if the figures have changed.
+
 ## Folders
 
 ```
@@ -171,7 +175,7 @@ Field meanings:
 | `/` | Uploads a file and shows the extracted fields and review flags |
 | `/invoices` | Lists invoices, filtered by status |
 | `/invoices/[id]` | Shows one invoice with a correction form that sends only the changed fields |
-| `/chat` | `useChat` reading the stream from `POST /chat`, showing each tool's arguments and result. Answers are plain text |
+| `/chat` | `useChat` reading the stream from `POST /chat`, showing each tool's arguments and result. Answers are plain text. Suggested questions replay saved answers |
 | `/calls` | The last 100 rows of `llm_calls` and the free requests left today |
 
 Every page pings `/health` once on load. If that takes over 3 seconds, a banner says the server is waking up.
