@@ -1,6 +1,6 @@
 # InvoiceIQ: architecture
 
-This is the design doc, written before the code. **Status: Phases 0 and 1 built (upload, extraction, checks, invoice API). Phase 2 (chat) is built. Phase 3 (frontend) is built; deployment is planned.** Update it in the same commit as any change that makes it wrong.
+This is the design doc, first written before the code. **Status: built and deployed.** The frontend is at https://invoiceiq-gamma.vercel.app (Vercel), the API at https://invoiceiq-api-oaqp.onrender.com (Render) and the database on Neon. Update it in the same commit as any change that makes it wrong.
 
 ## Overview
 
@@ -176,7 +176,7 @@ Field meanings:
 | `/upload` | Uploads a file or a sample and shows the extracted fields and review flags |
 | `/invoices` | Lists invoices, filtered by status |
 | `/invoices/[id]` | Shows one invoice with a correction form that sends only the changed fields |
-| `/chat` | `useChat` reading the stream from `POST /chat`, showing each tool's arguments and result. Answers are plain text. Suggested questions replay saved answers |
+| `/chat` | `useChat` reading the stream from `POST /chat`, showing each tool's arguments and result. Answers are plain text. Suggested questions replay saved answers. The page scrolls to follow a new answer only when the reader is already near its end (`lib/follow.ts`) |
 | `/calls` | The last 100 rows of `llm_calls` and the free requests left today |
 
 The look is dark only: design tokens in `app/globals.css`, fonts served from the app itself by `next/font`, and drawings made as inline SVG from one isometric projection (`lib/iso.ts`). Their animations are CSS and do not run when the system asks for reduced motion. On a narrow screen each table row becomes a labelled block (`stack-table`).
@@ -257,6 +257,10 @@ The free models cost $0. A README that says only "$0" tells the reader little, s
 ## Running it in production
 
 `backend/Dockerfile` builds the API image. It runs as a non-root user, applies any new migrations and then starts uvicorn on `$PORT`. `render.yaml` describes the Render service; secrets and model names are typed into Render's dashboard.
+
+The hosted database suspends when idle and drops its connections, while the API may stay awake. Both connection pools therefore check a connection before handing it out and replace a dead one.
+
+Render redeploys the API on each push to `main`. The frontend is deployed with `vercel --prod` from `frontend/`.
 
 ## Measuring accuracy
 

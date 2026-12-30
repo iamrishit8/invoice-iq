@@ -167,3 +167,10 @@ Each entry says what we chose, why, and what we gave up. Newest at the bottom. D
 
 **Why:** the free API takes about a minute to wake, so the first page must not depend on it. The drawings are inline SVG built from a few lines of projection maths, so they need no library or image file and stay sharp.
 **Gave up:** a light theme, and figures that update by themselves: the accuracy numbers on the landing page are typed in, and must be changed with the README after a new run.
+
+### D-28: Check each pooled connection before using it
+*Accepted, 31 Dec 2026*
+
+**Why:** on the live site, the first chat tool call after a quiet spell failed. The likely cause, reproduced locally, is that the hosted database had suspended and the pool handed out a connection it had dropped. The read-only pool sits idle longest, because only chat uses it.
+**Gave up:** one extra round trip to the database each time a connection is taken.
+

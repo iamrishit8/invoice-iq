@@ -2,9 +2,28 @@
 
 Upload a GST invoice (PDF or photo). A language model extracts its fields into Postgres, Python checks the arithmetic, and you ask questions about your purchases in a streaming chat that uses tool calling.
 
-**Live:** https://invoiceiq-gamma.vercel.app (no sign-up; daily limits apply, because everyone shares one small quota).
+**Live:** https://invoiceiq-gamma.vercel.app
 
 It runs on free models only, so **use public or made-up invoices only**: free model hosts may keep what they receive.
+
+![Landing page](docs/img/landing.png)
+
+## Try it
+
+No sign-up. The upload page has five made-up sample invoices whose results are saved, and the chat page has suggested questions with saved answers. Neither asks a model.
+
+Uploading your own file or typing your own question does, and everyone shares one quota of 50 requests a day:
+
+| A day, from 05:30 IST | Uploads | Typed questions |
+|---|---|---|
+| One browser | 3 | 5 |
+| One network address | 10 | 20 |
+
+A browser sees only its own uploads and the samples. It is identified by a random ID that it stores, not by an account. You can delete an upload, and the app deletes it after 24 hours anyway. That covers the app's own database: it cannot delete anything a model host kept.
+
+| A wrong total is flagged | A saved answer, with the tool that ran |
+|---|---|
+| ![Upload result, flagged for review](docs/img/upload-result.png) | ![Chat page](docs/img/chat.png) |
 
 ## Accuracy
 
@@ -83,7 +102,7 @@ In a second terminal:
 cd frontend && pnpm install && pnpm dev    # http://localhost:3000
 ```
 
-Try it with the made-up invoices in [data/samples/](data/samples/). The last one has a wrong total on purpose.
+Try it locally with the made-up invoices in [data/samples/](data/samples/). The last one has a wrong total on purpose.
 
 ## Tests and evaluation
 
@@ -111,7 +130,7 @@ Prompts were tuned on 10 invoices and tested on 30 others. One wrong field makes
 - A wrong tax amount can pass the arithmetic check. Passing it does not mean the values match the paper.
 - Only the default model has read an image successfully. If it is down, scans and photos may fail.
 - 50 model requests a day, shared by everyone using the app.
-- No user accounts: a random ID in the browser keeps uploads apart, and they are deleted after 24 hours. No GSTIN, HSN or CGST/SGST/IGST split.
+- No user accounts: clearing the browser's storage loses access to your uploads, and anyone who has your browser's ID can read them. No GSTIN, HSN or CGST/SGST/IGST split.
 - The defences against instructions hidden in invoices limit what they can do. They do not guarantee the model ignores them.
 - On Render's free tier the server sleeps after 15 idle minutes and takes about a minute to wake.
 

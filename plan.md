@@ -8,7 +8,7 @@ How it works is in [architecture.md](architecture.md). Why it works that way is 
 
 ## Definition of done
 
-- [ ] Deployed, with a public URL
+- [x] Deployed, with a public URL: https://invoiceiq-gamma.vercel.app
 - [x] README reports extraction accuracy on 30 invoices, latency per invoice and cost per invoice
 - [x] At least 10 pytest tests pass, using a mocked model
 - [ ] Write-up published
@@ -157,8 +157,8 @@ If the prompt changes after the final run, the old number no longer counts and t
 Goal: anyone can see it and you can explain it.
 
 - [x] **5.1 Docker:** Dockerfile for FastAPI, running as a non-root user
-- [ ] **5.2 Deploy:** Neon for Postgres, Render for the API, Vercel for the frontend
-- [ ] **5.3 Demo data:** made-up invoices only, behind an access code so strangers can't use up the quota
+- [x] **5.2 Deploy:** Neon for Postgres, Render for the API, Vercel for the frontend
+- [x] **5.3 Demo data:** made-up invoices only, behind an access code so strangers can't use up the quota (the code was replaced by limits in Phase 6)
 - [x] **5.4 README:** what it is, the numbers, a diagram, how to run it, known limits, credit to both datasets
 - [ ] **5.5 Write-up:** draft it, Rishit edits and publishes
 - [ ] **5.6 Explain-back:** the full design out loud, in two minutes
@@ -199,7 +199,10 @@ Render's free tier sleeps after 15 idle minutes and takes about a minute to wake
 ## Phase 9: Launch
 
 - [ ] **9.1 Live test** of upload, correction, chat and visitor privacy
-- [ ] **9.2 Docs:** screenshots, live link, architecture and decisions
+  - 31 Dec: upload (flagged), correction, visitor privacy and delete worked on the live site. A typed chat question failed when its tool ran; fixed (D-28), but the fix is not deployed or checked live
+  - Not verified: that two networks get separate address limits (only one network was available). Forged address headers did not change the counted address
+- [x] **9.2 Docs:** screenshots, live link, architecture and decisions
+- [ ] **9.3 Uptime monitor:** an HTTP check of the API's `/health` every 10 minutes, set up by Rishit
 
 **Done when:** the live site matches the docs.
 
