@@ -169,6 +169,42 @@ Render's free tier sleeps after 15 idle minutes and takes about a minute to wake
 
 ---
 
+## Phase 6: Open to the public
+
+- [ ] **6.1 Visitor sessions:** each browser sees only its own uploads and the demo invoices
+- [ ] **6.2 Demo data:** made-up invoices with saved results, read-only, no model calls
+- [ ] **6.3 Limits and clean-up:** per visitor and per IP, delete button, uploads removed after 24 hours
+- [ ] **6.4 Open access:** access code becomes an optional owner mode
+
+**Done when:** a new visitor can use the app without a code and cannot see another visitor's invoices.
+
+## Phase 7: Shipping risks
+
+- [ ] **7.1 Image fallbacks:** test the other free image models, retry once when busy
+- [ ] **7.2 Shared quota:** check OpenRouter's account total and keep a reserve
+- [ ] **7.3 Saved answers:** suggested questions that work with no quota
+- [ ] **7.4 Prompt guard:** a test fails if the prompt changes without a new version
+- [ ] **7.5 Repo tidy:** local tooling notes are no longer tracked
+
+**Done when:** tests pass and the sample flow works with no quota left.
+
+## Phase 8: Dark redesign
+
+- [ ] **8.1 Design system** and app shell
+- [ ] **8.2 Landing page** with an animated drawing; upload moves to `/upload`
+- [ ] **8.3 App pages** restyled, usable on a phone
+
+**Done when:** every page works at desktop and phone widths.
+
+## Phase 9: Launch
+
+- [ ] **9.1 Live test** of upload, correction, chat and visitor privacy
+- [ ] **9.2 Docs:** screenshots, live link, architecture and decisions
+
+**Done when:** the live site matches the docs.
+
+---
+
 ## How each feature is built
 
 1. Ask Graphify what the change touches.
