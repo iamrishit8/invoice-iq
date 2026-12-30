@@ -9,8 +9,8 @@ How it works is in [architecture.md](architecture.md). Why it works that way is 
 ## Definition of done
 
 - [ ] Deployed, with a public URL
-- [ ] README reports extraction accuracy on 30 invoices, latency per invoice and cost per invoice
-- [ ] At least 10 pytest tests pass, using a mocked model
+- [x] README reports extraction accuracy on 30 invoices, latency per invoice and cost per invoice
+- [x] At least 10 pytest tests pass, using a mocked model
 - [ ] Write-up published
 - [ ] Rishit can explain the design out loud without notes
 
@@ -140,9 +140,10 @@ Met on 30 Dec in Chrome with a made-up PDF whose total was wrong: it was flagged
 Goal: numbers we can defend.
 
 - [x] **4.1 Scorer:** compares output with the hand-checked values. One wrong field makes the whole invoice wrong. Results are cached, so an interrupted run resumes without repeating calls
-- [ ] **4.2 Final run:** freeze the prompt, then run the 30 test invoices once, on the default model only. If backups answered some, the number would describe no single model
-- [ ] **4.3 Report:** strict accuracy, accuracy per field, accuracy per invoice type, median and 95th-percentile latency, tokens and cost
-- [ ] **4.4 Failure review:** read every wrong invoice and list the causes in the README
+- [x] **4.2 Final run:** freeze the prompt, then run the 30 test invoices once, on the default model only. If backups answered some, the number would describe no single model
+  - Result on 30 Dec, `extract-2`, `particle-1`: **25 of 30 fully correct**. Busy replies (429) were asked again, as in D-18
+- [x] **4.3 Report:** strict accuracy, accuracy per field, accuracy per invoice type, median and 95th-percentile latency, tokens and cost
+- [x] **4.4 Failure review:** read every wrong invoice and list the causes in the README
 - [x] **4.5 Limits:** daily request guard, upload size and page limits, clear message when the quota is used up
 
 If the prompt changes after the final run, the old number no longer counts and the run must be repeated.
@@ -158,7 +159,7 @@ Goal: anyone can see it and you can explain it.
 - [x] **5.1 Docker:** Dockerfile for FastAPI, running as a non-root user
 - [ ] **5.2 Deploy:** Neon for Postgres, Render for the API, Vercel for the frontend
 - [ ] **5.3 Demo data:** made-up invoices only, behind an access code so strangers can't use up the quota
-- [ ] **5.4 README:** what it is, the numbers, a diagram, how to run it, known limits, credit to both datasets
+- [x] **5.4 README:** what it is, the numbers, a diagram, how to run it, known limits, credit to both datasets
 - [ ] **5.5 Write-up:** draft it, Rishit edits and publishes
 - [ ] **5.6 Explain-back:** the full design out loud, in two minutes
 
