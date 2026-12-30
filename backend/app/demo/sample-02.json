@@ -1,0 +1,30 @@
+{
+  "file": "sample-02.pdf",
+  "sha256": "6f1e49c1a79fe1df7279c9bec8ebe611c59c45c2e1cde343677d379fb96a9245",
+  "model": "particle-ai/particle-1:free",
+  "prompt_version": "extract-2",
+  "invoice": {
+    "vendor": "Demo Electricals",
+    "invoice_number": "DE-2291",
+    "invoice_date": "2026-11-14",
+    "currency": "INR",
+    "subtotal": "4380.00",
+    "tax": "788.40",
+    "other_charges": "-0.40",
+    "total": "5168.00",
+    "line_items": [
+      {
+        "description": "LED tube light",
+        "quantity": "15.000",
+        "unit_price": "180.0000",
+        "amount": "2700.00"
+      },
+      {
+        "description": "Extension board",
+        "quantity": "4.000",
+        "unit_price": "420.0000",
+        "amount": "1680.00"
+      }
+    ]
+  }
+}

@@ -20,6 +20,7 @@ const invoice: Invoice = {
     { description: "Paper", quantity: "4.000", unit_price: "250.0000", amount: "1000.00" },
   ],
   source_kind: "pdf_text",
+  is_demo: false,
   created_at: "2026-12-30T10:00:00Z",
 };
 

@@ -5,6 +5,7 @@ import { useState } from "react";
 
 import { InvoiceView } from "@/components/invoice-view";
 import { API_URL, apiFetch } from "@/lib/api";
+import { SAMPLES } from "@/lib/samples";
 import type { Invoice } from "@/lib/types";
 
 type State =
@@ -28,6 +29,16 @@ export default function UploadPage() {
       const invoice = (await response.json()) as Invoice;
       // 201 means saved just now. 200 means this exact file was already there.
       setState({ step: "done", invoice, seenBefore: response.status === 200 });
+    } catch (error) {
+      setState({ step: "failed", message: (error as Error).message });
+    }
+  }
+
+  async function trySample(name: string) {
+    try {
+      const response = await fetch(`/samples/${name}`);
+      if (!response.ok) throw new Error("The sample could not be loaded.");
+      await upload(new File([await response.blob()], name, { type: "application/pdf" }));
     } catch (error) {
       setState({ step: "failed", message: (error as Error).message });
     }
@@ -69,15 +80,33 @@ export default function UploadPage() {
         />
       </label>
 
+      <div className="space-y-2 text-sm">
+        <p>No invoice to hand? Try this sample. Its result is saved, so it uses no model request.</p>
+        <ul className="flex flex-wrap gap-2">
+          {SAMPLES.map(({ file, label }) => (
+            <li key={file} className="flex items-center gap-1">
+              <button className="btn-quiet" disabled={busy} onClick={() => trySample(file)}>
+                {label}
+              </button>
+              <a href={`/samples/${file}`} className="underline" target="_blank">
+                PDF
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+
       {state.step === "failed" && <p className="error-box">{state.message}</p>}
       {state.step === "done" && (
         <>
           <p className="text-sm">
-            {state.seenBefore
-              ? "This file was uploaded before, so no model request was used. "
-              : "Saved. "}
+            {state.invoice.is_demo
+              ? "This is a sample, so the result was saved earlier and no model request was used. "
+              : state.seenBefore
+                ? "This file was uploaded before, so no model request was used. "
+                : "Saved. "}
             <Link href={`/invoices/${state.invoice.id}`} className="underline">
-              Open or correct it
+              {state.invoice.is_demo ? "Open it" : "Open or correct it"}
             </Link>
           </p>
           <InvoiceView invoice={state.invoice} />

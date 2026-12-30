@@ -1,0 +1,30 @@
+{
+  "file": "sample-01.pdf",
+  "sha256": "2f36b7380cea88b4ad16ca949a07e97bd158bc2c80c7b401038421cdbcecdafd",
+  "model": "particle-ai/particle-1:free",
+  "prompt_version": "extract-2",
+  "invoice": {
+    "vendor": "Sample Paper Mart",
+    "invoice_number": "SPM-101",
+    "invoice_date": "2026-10-06",
+    "currency": "INR",
+    "subtotal": "5926.00",
+    "tax": "1066.68",
+    "other_charges": "0.32",
+    "total": "6993.00",
+    "line_items": [
+      {
+        "description": "A4 paper ream",
+        "quantity": "20.000",
+        "unit_price": "245.0000",
+        "amount": "4900.00"
+      },
+      {
+        "description": "Box files",
+        "quantity": "12.000",
+        "unit_price": "85.5000",
+        "amount": "1026.00"
+      }
+    ]
+  }
+}

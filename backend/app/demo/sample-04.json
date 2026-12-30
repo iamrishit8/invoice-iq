@@ -1,0 +1,30 @@
+{
+  "file": "sample-04.pdf",
+  "sha256": "289bcfdf67c85107e1b481287ba1745c2657cb7d64fe11aa58d41ce990de9a90",
+  "model": "particle-ai/particle-1:free",
+  "prompt_version": "extract-2",
+  "invoice": {
+    "vendor": "Example Cleaning Supplies",
+    "invoice_number": "ECS/77",
+    "invoice_date": "2026-12-09",
+    "currency": "INR",
+    "subtotal": "3805.00",
+    "tax": "684.90",
+    "other_charges": "0.10",
+    "total": "4490.00",
+    "line_items": [
+      {
+        "description": "Floor cleaner 5 L",
+        "quantity": "8.000",
+        "unit_price": "310.0000",
+        "amount": "2480.00"
+      },
+      {
+        "description": "Mop set",
+        "quantity": "5.000",
+        "unit_price": "265.0000",
+        "amount": "1325.00"
+      }
+    ]
+  }
+}

@@ -64,6 +64,10 @@ def create_app(settings: Settings | None = None, llm: LLMClient | None = None) -
     async def bad_file(_: Request, error: BadFile) -> JSONResponse:
         return JSONResponse({"detail": str(error)}, status_code=400)
 
+    @app.exception_handler(invoices.DemoReadOnly)
+    async def demo_read_only(_: Request, error: invoices.DemoReadOnly) -> JSONResponse:
+        return JSONResponse({"detail": str(error)}, status_code=403)
+
     @app.exception_handler(LLMError)
     async def llm_error(_: Request, error: LLMError) -> JSONResponse:
         status = 429 if isinstance(error, QuotaExhausted) else 502

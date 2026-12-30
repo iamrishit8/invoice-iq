@@ -1,0 +1,24 @@
+{
+  "file": "sample-05.pdf",
+  "sha256": "3312fee72abd943d1a9162b70e64bbf05a08410a3c2fd204d9f2279c96a2b7cf",
+  "model": "particle-ai/particle-1:free",
+  "prompt_version": "extract-2",
+  "invoice": {
+    "vendor": "Demo Electricals",
+    "invoice_number": "DE-2410",
+    "invoice_date": "2026-12-18",
+    "currency": "INR",
+    "subtotal": "4950.00",
+    "tax": "891.00",
+    "other_charges": null,
+    "total": "6091.00",
+    "line_items": [
+      {
+        "description": "Ceiling fan",
+        "quantity": "3.000",
+        "unit_price": "1650.0000",
+        "amount": "4950.00"
+      }
+    ]
+  }
+}

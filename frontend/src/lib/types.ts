@@ -18,6 +18,8 @@ export interface InvoiceSummary {
   total: string | null;
   status: Status;
   review_reasons: string[];
+  /** A made-up sample that everyone sees and nobody can change. */
+  is_demo: boolean;
 }
 
 export interface Invoice extends InvoiceSummary {

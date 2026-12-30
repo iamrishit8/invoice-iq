@@ -29,6 +29,12 @@ For the chat tools, `run_tool` sets `app.visitor_id` for the length of one trans
 
 A visitor ID is a secret the browser holds, not an account. Clearing the browser's storage loses access to the uploads.
 
+## Demo invoices
+
+The five made-up PDFs in `data/samples/` were each extracted once by `evals/make_demo.py`, on the default model, and the results are committed in `backend/app/demo/`. The migrate step inserts the ones that are missing, with no model call. They are filed under the all-zero visitor ID, which the API refuses from a browser, and marked `is_demo`: everyone sees them and `PATCH` is refused with a 403.
+
+The same PDFs are served from `frontend/public/samples/`. Uploading one matches the demo row by its hash, so it costs no request, and the UI says the result was saved. A test checks that the three copies (sample, served file, saved hash) agree.
+
 ## Folders
 
 ```
@@ -40,6 +46,8 @@ backend/
     limits.py        daily request guard, body size limit
     db.py            connection pool and call log
     migrate.py       applies new .sql files, recorded in schema_migrations
+    seed.py          loads the demo invoices from demo/, called by migrate.py
+    demo/            saved extraction results for the samples
     schemas.py       Pydantic models
     ingest.py        file checks, hashing, PDF text, image shrinking
     llm.py           the only file that talks to OpenRouter

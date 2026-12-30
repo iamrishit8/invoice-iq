@@ -70,6 +70,7 @@ export default function InvoicesPage() {
                     <Link href={`/invoices/${row.id}`} className="underline">
                       {row.vendor ?? "Unknown vendor"}
                     </Link>
+                    {row.is_demo && <span className="ml-2 text-xs text-gray-500">Sample</span>}
                   </td>
                   <td className="py-1.5 pr-3">{row.invoice_number ?? EMPTY}</td>
                   <td className="py-1.5 pr-3 whitespace-nowrap">{row.invoice_date ?? EMPTY}</td>

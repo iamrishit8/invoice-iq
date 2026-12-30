@@ -10,6 +10,7 @@ from psycopg import sql
 from psycopg.conninfo import conninfo_to_dict
 
 from app.config import get_settings
+from app.seed import seed_demo
 
 MIGRATIONS_DIR = Path(__file__).resolve().parents[1] / "migrations"
 
@@ -37,6 +38,7 @@ def migrate(database_url: str, readonly_url: str) -> list[str]:
             conn.execute(path.read_text())
             conn.execute("INSERT INTO schema_migrations (name) VALUES (%s)", (path.name,))
             ran.append(path.name)
+        seed_demo(conn)
         # Every run, so that changing the password in the environment takes effect.
         set_reader_password(conn, readonly_url)
     return ran

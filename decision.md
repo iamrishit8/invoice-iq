@@ -125,3 +125,9 @@ Each entry says what we chose, why, and what we gave up. Newest at the bottom. D
 
 **Why:** strangers must not see each other's invoices, and a sign-up form would stop most people trying the app. The browser makes a UUID and every query filters on it. The chat tools also have row-level security, so a query that forgot its filter would still return nothing of anyone else's.
 **Gave up:** access from a second device, and recovery after clearing the browser. Anyone who obtains a visitor ID can read that visitor's uploads.
+
+### D-21: The samples' results are saved and seeded, not extracted on demand
+*Accepted, 31 Dec 2026*
+
+**Why:** the first thing a visitor does should not depend on a busy free model or a used-up quota. Each sample was extracted once by the real model (all five matched the values they were drawn from), and the migrate step inserts the saved result. The demo rows are read-only because everyone shares them.
+**Gave up:** a live model call in the demo, and correcting the flagged sample. A visitor has to upload their own file to try either.

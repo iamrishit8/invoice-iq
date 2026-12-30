@@ -1,0 +1,30 @@
+{
+  "file": "sample-03.pdf",
+  "sha256": "9a2a27c6b8b87eeefb7c2333cc9c6a8665d0aef25542b908cf5a21c9390995d0",
+  "model": "particle-ai/particle-1:free",
+  "prompt_version": "extract-2",
+  "invoice": {
+    "vendor": "Sample Paper Mart",
+    "invoice_number": "SPM-118",
+    "invoice_date": "2026-11-28",
+    "currency": "INR",
+    "subtotal": "8010.00",
+    "tax": "1441.80",
+    "other_charges": "0.20",
+    "total": "9452.00",
+    "line_items": [
+      {
+        "description": "A4 paper ream",
+        "quantity": "30.000",
+        "unit_price": "245.0000",
+        "amount": "7350.00"
+      },
+      {
+        "description": "Stapler",
+        "quantity": "6.000",
+        "unit_price": "110.0000",
+        "amount": "660.00"
+      }
+    ]
+  }
+}

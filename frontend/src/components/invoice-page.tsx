@@ -25,14 +25,18 @@ export function InvoicePage({ id }: { id: string }) {
     <div className="space-y-6">
       <InvoiceView invoice={invoice} />
       {version > 0 && <p className="text-sm">Saved.</p>}
-      <EditForm
-        key={version}
-        invoice={invoice}
-        onSaved={(saved) => {
-          setInvoice(saved);
-          setVersion(version + 1);
-        }}
-      />
+      {invoice.is_demo ? (
+        <p className="text-sm text-gray-500">This is a sample invoice, so it can&apos;t be changed.</p>
+      ) : (
+        <EditForm
+          key={version}
+          invoice={invoice}
+          onSaved={(saved) => {
+            setInvoice(saved);
+            setVersion(version + 1);
+          }}
+        />
+      )}
     </div>
   );
 }

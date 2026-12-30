@@ -16,8 +16,13 @@ from app.llm import LLMClient
 from app.schemas import InvoiceExtraction, InvoiceFields, LineItem, Money
 
 
+class DemoReadOnly(Exception):
+    """The demo invoices are shared by everyone, so nobody may change them."""
+
+
 class InvoiceOut(InvoiceFields):
     id: UUID
+    is_demo: bool
     status: str
     review_reasons: list[str]
     source_kind: str
@@ -33,6 +38,7 @@ class InvoiceSummary(BaseModel):
     total: Money
     status: str
     review_reasons: list[str]
+    is_demo: bool
 
 
 class InvoiceUpdate(BaseModel):
@@ -202,6 +208,8 @@ async def update_invoice(
     current = await get_invoice(pool, invoice_id, visitor_id)
     if current is None:
         return None
+    if current.is_demo:
+        raise DemoReadOnly("Sample invoices can't be changed.")
     changes = update.model_dump(exclude_unset=True)
     if changes.get("line_items") is None:  # "line_items": null means "leave them"
         changes.pop("line_items", None)
@@ -217,7 +225,7 @@ async def update_invoice(
         )
         query = sql.SQL(
             "UPDATE invoices SET {}, status = 'reviewed', review_reasons = %s "
-            "WHERE id = %s AND visitor_id = %s"
+            "WHERE id = %s AND visitor_id = %s AND NOT is_demo"
         ).format(assignments)
         cursor = await conn.execute(
             query,

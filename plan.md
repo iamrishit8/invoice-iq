@@ -172,7 +172,7 @@ Render's free tier sleeps after 15 idle minutes and takes about a minute to wake
 ## Phase 6: Open to the public
 
 - [x] **6.1 Visitor sessions:** each browser sees only its own uploads and the demo invoices
-- [ ] **6.2 Demo data:** made-up invoices with saved results, read-only, no model calls
+- [x] **6.2 Demo data:** made-up invoices with saved results, read-only, no model calls
 - [ ] **6.3 Limits and clean-up:** per visitor and per IP, delete button, uploads removed after 24 hours
 - [ ] **6.4 Open access:** access code becomes an optional owner mode
 
