@@ -35,5 +35,102 @@
         "text": "In November 2026 you spent INR 14,620.00 across 2 invoices, from Demo Electricals and Sample Paper Mart. No invoices in that period need review, and none were left out for missing dates."
       }
     ]
+  },
+  {
+    "question": "Which vendors did we pay the most?",
+    "model": "particle-ai/particle-1:free",
+    "promptVersion": "chat-1",
+    "recordedOn": "2026-12-31",
+    "parts": [
+      {
+        "type": "tool",
+        "name": "sum_spend",
+        "input": {
+          "group_by": "vendor"
+        },
+        "output": {
+          "totals": [
+            {
+              "currency": "INR",
+              "total": "32194.00",
+              "invoices": 5,
+              "needs_review": 1,
+              "missing_total": 0
+            }
+          ],
+          "groups": [
+            {
+              "group_name": "Sample Paper Mart",
+              "currency": "INR",
+              "total": "16445.00",
+              "invoices": 2
+            },
+            {
+              "group_name": "Demo Electricals",
+              "currency": "INR",
+              "total": "11259.00",
+              "invoices": 2
+            },
+            {
+              "group_name": "Example Cleaning Supplies",
+              "currency": "INR",
+              "total": "4490.00",
+              "invoices": 1
+            }
+          ],
+          "more_groups": false,
+          "matched_vendors": [
+            "Demo Electricals",
+            "Example Cleaning Supplies",
+            "Sample Paper Mart"
+          ],
+          "more_vendors": false
+        }
+      },
+      {
+        "type": "text",
+        "text": "Top vendors by total spend (all INR, 5 invoices total):\n\n1. Sample Paper Mart \u2014 16,445.00 (2 invoices)\n2. Demo Electricals \u2014 11,259.00 (2 invoices)\n3. Example Cleaning Supplies \u2014 4,490.00 (1 invoice)\n\nTotal across these three: 32,194.00 INR. One of the 5 invoices is flagged as needing review, so that figure may change. No invoices were excluded for missing dates."
+      }
+    ]
+  },
+  {
+    "question": "Which invoices need review?",
+    "model": "particle-ai/particle-1:free",
+    "promptVersion": "chat-1",
+    "recordedOn": "2026-12-31",
+    "parts": [
+      {
+        "type": "tool",
+        "name": "list_invoices",
+        "input": {
+          "status": "needs_review",
+          "limit": 20
+        },
+        "output": {
+          "invoices": [
+            {
+              "id": "338080c2-9dfb-454a-a640-98c9c0a1c2e7",
+              "vendor": "Demo Electricals",
+              "invoice_number": "DE-2410",
+              "invoice_date": "2026-12-18",
+              "currency": "INR",
+              "total": "6091.00",
+              "status": "needs_review"
+            }
+          ],
+          "total_matching": 1,
+          "matched_vendors": [
+            "Demo Electricals",
+            "Example Cleaning Supplies",
+            "Sample Paper Mart"
+          ],
+          "more_vendors": false
+        }
+      },
+      {
+        "type": "text",
+        "text": "One invoice needs review: Demo Electricals, invoice DE-2410, dated 2026-12-18, INR 6,091.00."
+      }
+    ]
   }
 ]
