@@ -24,6 +24,8 @@ REST_SECONDS = 600
 MAX_WAIT_SECONDS = 65
 BUSY_STATUSES = ("http_429", "http_503")  # the model's host had no room
 BUSY_WAIT_SECONDS = 5
+QUOTA_CACHE_SECONDS = 5
+QUOTA_TIMEOUT_SECONDS = 5  # a slow answer must not hold up an upload
 BUSY_MESSAGE = (
     "The free models are busy right now. Try again in a few minutes, or use a sample, "
     "which needs no model."
@@ -136,14 +138,25 @@ class LLMClient:
         self._sleep = sleep
         self._before_attempt = before_attempt  # raises to stop a request being made
         self._resting_until: dict[str, float] = {}
+        self._quota: tuple[float, dict | None] | None = None  # when asked, and the answer
 
     async def daily_quota(self) -> dict | None:
-        """Today's free requests: used, limit and remaining. Asking is not itself a request."""
+        """Today's free requests for the whole account: used, limit and remaining.
+
+        Asking is not itself a request. The answer is kept for a few seconds, and is None when
+        OpenRouter could not be asked.
+        """
+        if self._quota and time.monotonic() - self._quota[0] < QUOTA_CACHE_SECONDS:
+            return self._quota[1]
         try:
-            response = await self._api.get("/key", cast_to=httpx.Response)
-            return response.json()["data"]["free_model_daily_requests"]
+            response = await self._api.get(
+                "/key", cast_to=httpx.Response, options={"timeout": QUOTA_TIMEOUT_SECONDS}
+            )
+            quota = response.json()["data"]["free_model_daily_requests"]
         except (APIError, httpx.HTTPError, KeyError, ValueError):
-            return None
+            quota = None
+        self._quota = (time.monotonic(), quota)
+        return quota
 
     def _info(self, model: str) -> ModelInfo:
         return self.catalog.get(model, ModelInfo())

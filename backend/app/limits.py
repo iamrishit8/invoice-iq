@@ -6,7 +6,7 @@ from starlette.responses import JSONResponse
 from starlette.types import ASGIApp, Receive, Scope, Send
 
 from app.ingest import MAX_BYTES
-from app.llm import QuotaExhausted
+from app.llm import LLMClient, QuotaExhausted
 
 # A multipart upload is a little larger than the file inside it.
 MAX_BODY_BYTES = MAX_BYTES + 100_000
@@ -29,6 +29,20 @@ async def check_daily_limit(pool: AsyncConnectionPool, limit: int) -> None:
     if used >= limit:
         raise QuotaExhausted(
             f"This app has used its {limit} model requests for today. It resets at 05:30 IST."
+        )
+
+
+async def check_shared_quota(llm: LLMClient, reserve: int) -> None:
+    """Raises when the account's requests for today are down to the reserve.
+
+    This also sees requests made outside this app, which the local count cannot. If OpenRouter
+    cannot be asked, the local count is the only guard.
+    """
+    quota = await llm.daily_quota()
+    if quota and quota.get("remaining", reserve + 1) <= reserve:
+        raise QuotaExhausted(
+            "Today's shared free requests are nearly used up. They reset at 05:30 IST. "
+            "The samples still work."
         )
 
 

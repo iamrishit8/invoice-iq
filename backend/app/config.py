@@ -29,6 +29,8 @@ class Settings(BaseSettings):
 
     # How many of the day's requests uploads and chat may use.
     daily_request_limit: int = 40
+    # Visitors stop when the whole account has this many requests left, wherever they went.
+    quota_reserve: int = 10
 
     # What one browser, and one network address, may use in a day. Only actions that will call
     # a model count, so the samples and repeat uploads are free.

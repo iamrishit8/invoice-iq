@@ -18,7 +18,7 @@ from app.cleanup import delete_expired, delete_expired_hourly
 from app.config import Settings, get_settings
 from app.db import create_pool, record_call
 from app.ingest import MAX_BYTES, BadFile
-from app.limits import LimitBodySize, check_daily_limit
+from app.limits import LimitBodySize, check_daily_limit, check_shared_quota
 from app.llm import LLMClient, LLMError, QuotaExhausted, create_api, load_catalog
 from app.stream import HEADERS, ui_message_stream
 
@@ -100,13 +100,14 @@ def create_app(settings: Settings | None = None, llm: LLMClient | None = None) -
     async def use_allowance(request: Request, visitor: UUID | None, kind: usage.Kind) -> None:
         """Call just before a model will be asked. Raises if there is nothing left.
 
-        The owner has no personal limit, only the app's own.
+        The owner has no personal limit and may use the reserve, only the app's own limit.
         """
         pool = request.app.state.pool
         # If the whole app is out, the visitor should not be charged for being refused.
         await check_daily_limit(pool, config.daily_request_limit)
         if request.state.owner:
             return
+        await check_shared_quota(request.app.state.llm, config.quota_reserve)
         address = request.headers.get(config.client_ip_header) or (
             request.client.host if request.client else ""
         )

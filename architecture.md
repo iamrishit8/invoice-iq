@@ -42,6 +42,8 @@ A day starts at 00:00 UTC. Only actions that are about to call a model are count
 
 The numbers are settings (`VISITOR_DAILY_UPLOADS` and the three like it). `usage_events` holds one row per use, apart from `invoices`, so deleting an upload does not give it back. A transaction-wide advisory lock makes the count and the insert one step, so requests arriving together cannot pass the limit. A use is not given back if the model then fails.
 
+**The shared quota.** The 50 daily requests belong to the OpenRouter account, so the local count cannot see what a development machine or an accuracy run used. Before a visitor's model call, the app asks OpenRouter's key endpoint (through `llm.py`, answer kept for 5 seconds) and refuses, without charging the visitor, when 10 or fewer remain (`QUOTA_RESERVE`). The owner skips this. If the endpoint cannot be read, `DAILY_REQUEST_LIMIT` is the only guard. Samples and repeat uploads never ask.
+
 The address comes from `CF-Connecting-IP`, which Render's Cloudflare edge sets; a request that brings its own is refused there ([Render's article](https://render.com/articles/host-pocketbase-on-render)). `X-Forwarded-For` is never read, because its first entry is whatever the caller sent. Only an HMAC of the address is stored (of the /64 for IPv6), and the rows are deleted after 48 hours.
 
 `DELETE /invoices/{id}` removes the visitor's own upload. All uploads with a visitor are deleted 24 hours after they were made, by a task that runs at startup and then hourly. Demo rows and rows from before visitors are not touched. A deleted invoice leaves its `llm_calls` rows, with `invoice_id` set to null.
@@ -264,7 +266,7 @@ The free models cost $0. A README that says only "$0" tells the reader little, s
 | Model writes harmful SQL | It can't write SQL. Arguments are typed and passed as parameters, and the database user is read-only |
 | Harmful content in an answer | Shown as plain text: no HTML, no remote images |
 | Harmful upload | Type, size and page limits. Files are processed in memory and not kept |
-| Strangers using up the quota | Limits per visitor and address, and a daily limit for the whole app (`DAILY_REQUEST_LIMIT`, 40) |
+| Strangers using up the quota | Limits per visitor and address, a daily limit for the whole app (`DAILY_REQUEST_LIMIT`, 40) and a reserve of the account's shared quota (`QUOTA_RESERVE`, 10) |
 | Leaked secrets or invoices | `.env` and `data/downloads/` are ignored by git. Logs hold no invoice text |
 
 `tests/test_injection.py` checks what our code guarantees. `evals/injection_check.py` tries planted text on the real model, which a mocked test cannot.

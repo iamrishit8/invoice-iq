@@ -143,3 +143,9 @@ Each entry says what we chose, why, and what we gave up. Newest at the bottom. D
 
 **Why:** a portfolio project nobody can try shows little. Visitor IDs (D-20) keep people's invoices apart and limits (D-22) protect the quota, so the code no longer has to do either. The callers are still identified by middleware, before a body is read.
 **Gave up:** keeping strangers out. Anyone can now send files and spend the app's share of the quota, and a wrong owner code can be guessed at without a limit, so the code must be long and random.
+
+### D-24: Visitors stop while the account still has a reserve
+*Accepted, 31 Dec 2026. Adds to D-19*
+
+**Why:** the local count only knows what this app spent. The account's own figure, read from OpenRouter, also includes development and accuracy runs, so visitors cannot use the last requests of the day.
+**Gave up:** up to 10 requests a day that visitors could have used, and one quick extra call before a model is asked. The check is not exact: requests arriving together can dip into the reserve.
