@@ -1,0 +1,44 @@
+{
+  "invoice": {
+    "vendor": "Balaji Suppliers",
+    "invoice_number": "TI-1681",
+    "invoice_date": "2026-01-31",
+    "currency": "INR",
+    "subtotal": "14477.55",
+    "tax": "1048.34",
+    "other_charges": "0.11",
+    "total": "15526.00",
+    "line_items": [
+      {
+        "description": "Refined Sunflower Oil 15L",
+        "quantity": "3.000",
+        "unit_price": "2253.0000",
+        "amount": "6759.00"
+      },
+      {
+        "description": "A4 Copier Paper 75 GSM",
+        "quantity": "6.000",
+        "unit_price": "266.0000",
+        "amount": "1596.00"
+      },
+      {
+        "description": "Basmati Rice 25kg Bag",
+        "quantity": "3.000",
+        "unit_price": "1740.8500",
+        "amount": "5222.55"
+      },
+      {
+        "description": "TMT Steel Bar 12mm",
+        "quantity": "12.000",
+        "unit_price": "75.0000",
+        "amount": "900.00"
+      }
+    ]
+  },
+  "failure": null,
+  "latency_ms": 5029,
+  "input_tokens": 1069,
+  "output_tokens": 274,
+  "cost_usd": "0",
+  "list_price_usd": "0.00021183"
+}

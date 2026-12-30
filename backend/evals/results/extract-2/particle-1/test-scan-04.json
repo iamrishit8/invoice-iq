@@ -1,0 +1,26 @@
+{
+  "invoice": {
+    "vendor": "GANGA & SONS",
+    "invoice_number": "INV/25-26/3460",
+    "invoice_date": "2025-07-01",
+    "currency": "INR",
+    "subtotal": "9140.00",
+    "tax": "457.00",
+    "other_charges": "0.00",
+    "total": "9597.00",
+    "line_items": [
+      {
+        "description": "Masala Tea 1kg",
+        "quantity": "20.000",
+        "unit_price": "457.0000",
+        "amount": "9140.00"
+      }
+    ]
+  },
+  "failure": null,
+  "latency_ms": 4256,
+  "input_tokens": 1125,
+  "output_tokens": 144,
+  "cost_usd": "0",
+  "list_price_usd": "0.00015075"
+}

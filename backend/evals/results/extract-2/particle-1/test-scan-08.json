@@ -1,0 +1,56 @@
+{
+  "invoice": {
+    "vendor": "Kaveri Suppliers Pvt Ltd",
+    "invoice_number": "ST-1417",
+    "invoice_date": "2025-04-07",
+    "currency": "INR",
+    "subtotal": "49646.52",
+    "tax": "8473.83",
+    "other_charges": "-0.35",
+    "total": "58120.00",
+    "line_items": [
+      {
+        "description": "Ceiling Fan 1200mm",
+        "quantity": "1.000",
+        "unit_price": "2664.6600",
+        "amount": "2664.66"
+      },
+      {
+        "description": "Masala Tea 1kg",
+        "quantity": "6.000",
+        "unit_price": "593.0000",
+        "amount": "3558.00"
+      },
+      {
+        "description": "TMT Steel Bar 12mm",
+        "quantity": "1.000",
+        "unit_price": "65.5200",
+        "amount": "65.52"
+      },
+      {
+        "description": "Annual Maintenance Contract",
+        "quantity": "1.000",
+        "unit_price": "37830.7100",
+        "amount": "37830.71"
+      },
+      {
+        "description": "Wireless Mouse",
+        "quantity": "1.000",
+        "unit_price": "547.6300",
+        "amount": "547.63"
+      },
+      {
+        "description": "PVC Pipe 4 inch 6m",
+        "quantity": "10.000",
+        "unit_price": "498.0000",
+        "amount": "4980.00"
+      }
+    ]
+  },
+  "failure": null,
+  "latency_ms": 3545,
+  "input_tokens": 1324,
+  "output_tokens": 354,
+  "cost_usd": "0",
+  "list_price_usd": "0.00026968"
+}

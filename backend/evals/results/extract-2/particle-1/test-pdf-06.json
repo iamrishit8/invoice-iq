@@ -1,0 +1,32 @@
+{
+  "invoice": {
+    "vendor": "Shree Suppliers",
+    "invoice_number": "ST-178",
+    "invoice_date": "2025-05-14",
+    "currency": "INR",
+    "subtotal": "135634.00",
+    "tax": "24414.12",
+    "other_charges": "-0.12",
+    "total": "160048.00",
+    "line_items": [
+      {
+        "description": "Laptop 14 inch i5",
+        "quantity": "2.000",
+        "unit_price": "63743.0000",
+        "amount": "127486.00"
+      },
+      {
+        "description": "Ceiling Fan 1200mm",
+        "quantity": "4.000",
+        "unit_price": "2037.0000",
+        "amount": "8148.00"
+      }
+    ]
+  },
+  "failure": null,
+  "latency_ms": 5270,
+  "input_tokens": 544,
+  "output_tokens": 184,
+  "cost_usd": "0",
+  "list_price_usd": "0.00013008"
+}

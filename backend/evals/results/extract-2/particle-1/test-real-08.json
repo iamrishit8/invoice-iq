@@ -1,0 +1,44 @@
+{
+  "invoice": {
+    "vendor": "SARJAN MEDICAL STORES",
+    "invoice_number": "18994",
+    "invoice_date": "2021-10-05",
+    "currency": "INR",
+    "subtotal": "3687.39",
+    "tax": "481.78",
+    "other_charges": "79.71",
+    "total": "4387.00",
+    "line_items": [
+      {
+        "description": "MECLIPSE 10",
+        "quantity": "50.000",
+        "unit_price": "99.0000",
+        "amount": "3455.75"
+      },
+      {
+        "description": "PROUD 25MG TAB 15 S",
+        "quantity": "4.000",
+        "unit_price": "55.2700",
+        "amount": "187.83"
+      },
+      {
+        "description": "PROUD 25MG TAB 15 S",
+        "quantity": "1.000",
+        "unit_price": "54.6100",
+        "amount": "37.81"
+      },
+      {
+        "description": "PROUD LOTION",
+        "quantity": "1.000",
+        "unit_price": "328.5000",
+        "amount": "218.26"
+      }
+    ]
+  },
+  "failure": null,
+  "latency_ms": 2844,
+  "input_tokens": 1324,
+  "output_tokens": 270,
+  "cost_usd": "0",
+  "list_price_usd": "0.00022768"
+}

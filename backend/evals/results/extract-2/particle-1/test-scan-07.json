@@ -1,0 +1,50 @@
+{
+  "invoice": {
+    "vendor": "SHREE SOLUTIONS",
+    "invoice_number": "202526/03870",
+    "invoice_date": "2025-05-22",
+    "currency": "INR",
+    "subtotal": "65875.92",
+    "tax": "8758.40",
+    "other_charges": "-0.32",
+    "total": "74634.00",
+    "line_items": [
+      {
+        "description": "Copper Wire 1.5 sq mm 90m",
+        "quantity": "6.000",
+        "unit_price": "1556.0000",
+        "amount": "9336.00"
+      },
+      {
+        "description": "Basmati Rice 25kg Bag",
+        "quantity": "10.000",
+        "unit_price": "2342.0000",
+        "amount": "23420.00"
+      },
+      {
+        "description": "TMT Steel Bar 12mm",
+        "quantity": "50.000",
+        "unit_price": "60.0000",
+        "amount": "3000.00"
+      },
+      {
+        "description": "Housekeeping Services",
+        "quantity": "1.000",
+        "unit_price": "29208.8800",
+        "amount": "29208.88"
+      },
+      {
+        "description": "A4 Copier Paper 75 GSM",
+        "quantity": "3.000",
+        "unit_price": "303.6800",
+        "amount": "911.04"
+      }
+    ]
+  },
+  "failure": null,
+  "latency_ms": 7859,
+  "input_tokens": 655,
+  "output_tokens": 321,
+  "cost_usd": "0",
+  "list_price_usd": "0.00020635"
+}

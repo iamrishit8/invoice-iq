@@ -1,0 +1,32 @@
+{
+  "invoice": {
+    "vendor": null,
+    "invoice_number": null,
+    "invoice_date": null,
+    "currency": "INR",
+    "subtotal": "8245.01",
+    "tax": "989.40",
+    "other_charges": "-255.40",
+    "total": "9234.00",
+    "line_items": [
+      {
+        "description": "APPLEVIT 4MG SOFTGEL",
+        "quantity": "50.000",
+        "unit_price": "106.4300",
+        "amount": "5321.50"
+      },
+      {
+        "description": "FAST MPS SUSP",
+        "quantity": "50.000",
+        "unit_price": "63.5700",
+        "amount": "3178.50"
+      }
+    ]
+  },
+  "failure": null,
+  "latency_ms": 2392,
+  "input_tokens": 1313,
+  "output_tokens": 171,
+  "cost_usd": "0",
+  "list_price_usd": "0.00017741"
+}

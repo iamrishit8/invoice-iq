@@ -1,0 +1,26 @@
+{
+  "invoice": {
+    "vendor": "Aarchi Distributor",
+    "invoice_number": "T-68024",
+    "invoice_date": "2022-03-22",
+    "currency": "INR",
+    "subtotal": "1959.40",
+    "tax": "235.12",
+    "other_charges": "0.00",
+    "total": "2195.00",
+    "line_items": [
+      {
+        "description": "VALCIVIR 1GM TAB",
+        "quantity": "10.000",
+        "unit_price": "195.9400",
+        "amount": "1959.40"
+      }
+    ]
+  },
+  "failure": null,
+  "latency_ms": 2281,
+  "input_tokens": 1313,
+  "output_tokens": 142,
+  "cost_usd": "0",
+  "list_price_usd": "0.00016291"
+}

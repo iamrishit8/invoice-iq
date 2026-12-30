@@ -1,0 +1,56 @@
+{
+  "invoice": {
+    "vendor": "Annapurna Solutions",
+    "invoice_number": "202627/01004",
+    "invoice_date": "2026-05-27",
+    "currency": "INR",
+    "subtotal": "332616.20",
+    "tax": "26720.92",
+    "other_charges": "-0.12",
+    "total": "359337.00",
+    "line_items": [
+      {
+        "description": "Basmati Rice 25kg Bag",
+        "quantity": "100.000",
+        "unit_price": "1939.0000",
+        "amount": "193900.00"
+      },
+      {
+        "description": "Consulting Services",
+        "quantity": "12.000",
+        "unit_price": "2236.8700",
+        "amount": "26842.44"
+      },
+      {
+        "description": "Wireless Mouse",
+        "quantity": "1.000",
+        "unit_price": "890.8800",
+        "amount": "890.88"
+      },
+      {
+        "description": "Masala Tea 1kg",
+        "quantity": "100.000",
+        "unit_price": "611.0000",
+        "amount": "61100.00"
+      },
+      {
+        "description": "Laptop 14 inch i5",
+        "quantity": "1.000",
+        "unit_price": "44588.0000",
+        "amount": "44588.00"
+      },
+      {
+        "description": "Annual Maintenance Contract",
+        "quantity": "1.000",
+        "unit_price": "5294.8800",
+        "amount": "5294.88"
+      }
+    ]
+  },
+  "failure": null,
+  "latency_ms": 7893,
+  "input_tokens": 637,
+  "output_tokens": 351,
+  "cost_usd": "0",
+  "list_price_usd": "0.00022009"
+}

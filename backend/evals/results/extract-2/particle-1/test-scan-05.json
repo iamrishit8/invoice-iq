@@ -1,0 +1,32 @@
+{
+  "invoice": {
+    "vendor": "SAHYADRI CORPORATION",
+    "invoice_number": "202526/01797",
+    "invoice_date": "2025-05-09",
+    "currency": "INR",
+    "subtotal": "76419.00",
+    "tax": "13754.42",
+    "other_charges": "-0.42",
+    "total": "90174.00",
+    "line_items": [
+      {
+        "description": "TMT Steel Bar 12mm",
+        "quantity": "25.000",
+        "unit_price": "67.0000",
+        "amount": "1675.00"
+      },
+      {
+        "description": "Housekeeping Services",
+        "quantity": "2.000",
+        "unit_price": "37372.0000",
+        "amount": "74744.00"
+      }
+    ]
+  },
+  "failure": null,
+  "latency_ms": 3550,
+  "input_tokens": 520,
+  "output_tokens": 184,
+  "cost_usd": "0",
+  "list_price_usd": "0.00012840"
+}

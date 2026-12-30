@@ -1,0 +1,44 @@
+{
+  "invoice": {
+    "vendor": "BALAJI ENTERPRISES LLP",
+    "invoice_number": "923",
+    "invoice_date": "2026-02-23",
+    "currency": "INR",
+    "subtotal": "99588.50",
+    "tax": "17925.93",
+    "other_charges": "-0.43",
+    "total": "117514.00",
+    "line_items": [
+      {
+        "description": "Ball Pen (Box of 50)",
+        "quantity": "25.000",
+        "unit_price": "204.7800",
+        "amount": "5119.50"
+      },
+      {
+        "description": "Copper Wire 1.5 sq mm 90m",
+        "quantity": "1.000",
+        "unit_price": "1960.0000",
+        "amount": "1960.00"
+      },
+      {
+        "description": "Consulting Services",
+        "quantity": "20.000",
+        "unit_price": "2210.0000",
+        "amount": "44200.00"
+      },
+      {
+        "description": "Laptop 14 inch i5",
+        "quantity": "1.000",
+        "unit_price": "48309.0000",
+        "amount": "48309.00"
+      }
+    ]
+  },
+  "failure": null,
+  "latency_ms": 4220,
+  "input_tokens": 517,
+  "output_tokens": 279,
+  "cost_usd": "0",
+  "list_price_usd": "0.00017569"
+}

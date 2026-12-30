@@ -1,0 +1,26 @@
+{
+  "invoice": {
+    "vendor": "RADHAKRISHNA DISTRIBUTORS",
+    "invoice_number": "84096",
+    "invoice_date": "2022-03-14",
+    "currency": "INR",
+    "subtotal": "835.78",
+    "tax": "100.30",
+    "other_charges": "0.00",
+    "total": "936.00",
+    "line_items": [
+      {
+        "description": "ZITHROX-250 TAB",
+        "quantity": "12.000",
+        "unit_price": "71.0700",
+        "amount": "835.78"
+      }
+    ]
+  },
+  "failure": null,
+  "latency_ms": 2457,
+  "input_tokens": 1324,
+  "output_tokens": 140,
+  "cost_usd": "0",
+  "list_price_usd": "0.00016268"
+}

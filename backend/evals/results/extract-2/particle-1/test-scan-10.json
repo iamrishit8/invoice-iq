@@ -1,0 +1,44 @@
+{
+  "invoice": {
+    "vendor": "Bharat Suppliers",
+    "invoice_number": "ST-1309",
+    "invoice_date": "2025-04-08",
+    "currency": "INR",
+    "subtotal": "79419.04",
+    "tax": "13051.32",
+    "other_charges": "-0.36",
+    "total": "92470.00",
+    "line_items": [
+      {
+        "description": "Refined Sunflower Oil 15L",
+        "quantity": "5.000",
+        "unit_price": "1914.0000",
+        "amount": "9570.00"
+      },
+      {
+        "description": "Laptop 14 inch i5",
+        "quantity": "1.000",
+        "unit_price": "56102.0400",
+        "amount": "56102.04"
+      },
+      {
+        "description": "Consulting Services",
+        "quantity": "1.000",
+        "unit_price": "2831.0000",
+        "amount": "2831.00"
+      },
+      {
+        "description": "Ceiling Fan 1200mm",
+        "quantity": "4.000",
+        "unit_price": "2729.0000",
+        "amount": "10916.00"
+      }
+    ]
+  },
+  "failure": null,
+  "latency_ms": 5500,
+  "input_tokens": 1324,
+  "output_tokens": 273,
+  "cost_usd": "0",
+  "list_price_usd": "0.00022918"
+}

@@ -1,0 +1,32 @@
+{
+  "invoice": {
+    "vendor": "Om Suppliers",
+    "invoice_number": "INV/26-27/4750",
+    "invoice_date": "2026-07-13",
+    "currency": "INR",
+    "subtotal": "18122.00",
+    "tax": "3261.96",
+    "other_charges": "0.04",
+    "total": "21384.00",
+    "line_items": [
+      {
+        "description": "A4 Copier Paper 75 GSM",
+        "quantity": "50.000",
+        "unit_price": "315.0000",
+        "amount": "15750.00"
+      },
+      {
+        "description": "Plastic Chair",
+        "quantity": "4.000",
+        "unit_price": "593.0000",
+        "amount": "2372.00"
+      }
+    ]
+  },
+  "failure": null,
+  "latency_ms": 3673,
+  "input_tokens": 542,
+  "output_tokens": 184,
+  "cost_usd": "0",
+  "list_price_usd": "0.00012994"
+}

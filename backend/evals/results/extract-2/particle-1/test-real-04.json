@@ -1,0 +1,56 @@
+{
+  "invoice": {
+    "vendor": "BELIEVE INTERNATIONAL LIMITED",
+    "invoice_number": "TAX-186429",
+    "invoice_date": "2023-03-24",
+    "currency": "INR",
+    "subtotal": "1062.97",
+    "tax": "127.56",
+    "other_charges": "0.47",
+    "total": "1191.00",
+    "line_items": [
+      {
+        "description": "ATARAX 10 TAB",
+        "quantity": "2.000",
+        "unit_price": "34.2200",
+        "amount": "63.04"
+      },
+      {
+        "description": "LTK 50 TAB",
+        "quantity": "10.000",
+        "unit_price": "20.1400",
+        "amount": "187.50"
+      },
+      {
+        "description": "OMNACORTIL 10 TAB",
+        "quantity": "60.000",
+        "unit_price": "8.9900",
+        "amount": "496.80"
+      },
+      {
+        "description": "CIPLAR LA 40 TAB",
+        "quantity": "1.000",
+        "unit_price": "77.6400",
+        "amount": "71.52"
+      },
+      {
+        "description": "BETADINE SCRUB 50ML",
+        "quantity": "1.000",
+        "unit_price": "74.7600",
+        "amount": "69.60"
+      },
+      {
+        "description": "B FOLCIN PLUS TAB",
+        "quantity": "3.000",
+        "unit_price": "63.1500",
+        "amount": "174.51"
+      }
+    ]
+  },
+  "failure": null,
+  "latency_ms": 5002,
+  "input_tokens": 1324,
+  "output_tokens": 356,
+  "cost_usd": "0",
+  "list_price_usd": "0.00027068"
+}

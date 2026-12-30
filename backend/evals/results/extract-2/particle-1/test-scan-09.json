@@ -1,0 +1,32 @@
+{
+  "invoice": {
+    "vendor": "SAHYADRI & SONS PRIVATE LIMITED",
+    "invoice_number": "202627/01504",
+    "invoice_date": "2026-05-08",
+    "currency": "INR",
+    "subtotal": "17139.00",
+    "tax": "2857.52",
+    "other_charges": "0.48",
+    "total": "19997.00",
+    "line_items": [
+      {
+        "description": "Housekeeping Services",
+        "quantity": "1.000",
+        "unit_price": "15389.0000",
+        "amount": "15389.00"
+      },
+      {
+        "description": "Corrugated Carton Box",
+        "quantity": "50.000",
+        "unit_price": "35.0000",
+        "amount": "1750.00"
+      }
+    ]
+  },
+  "failure": null,
+  "latency_ms": 6636,
+  "input_tokens": 963,
+  "output_tokens": 187,
+  "cost_usd": "0",
+  "list_price_usd": "0.00016091"
+}

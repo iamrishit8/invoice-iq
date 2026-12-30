@@ -1,0 +1,26 @@
+{
+  "invoice": {
+    "vendor": "Vinayaka Traders LLP",
+    "invoice_number": "202526/00553",
+    "invoice_date": "2025-05-30",
+    "currency": "INR",
+    "subtotal": "795.00",
+    "tax": "95.40",
+    "other_charges": "-0.40",
+    "total": "890.00",
+    "line_items": [
+      {
+        "description": "A4 Copier Paper 75 GSM",
+        "quantity": "3.000",
+        "unit_price": "265.0000",
+        "amount": "795.00"
+      }
+    ]
+  },
+  "failure": null,
+  "latency_ms": 2061,
+  "input_tokens": 499,
+  "output_tokens": 140,
+  "cost_usd": "0",
+  "list_price_usd": "0.00010493"
+}

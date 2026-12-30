@@ -1,0 +1,68 @@
+{
+  "invoice": {
+    "vendor": "Bharat & Sons",
+    "invoice_number": "INV/26-27/3495",
+    "invoice_date": "2026-08-25",
+    "currency": "INR",
+    "subtotal": "34380.97",
+    "tax": "3694.40",
+    "other_charges": "-0.37",
+    "total": "38075.00",
+    "line_items": [
+      {
+        "description": "Plastic Chair",
+        "quantity": "4.000",
+        "unit_price": "652.0000",
+        "amount": "2608.00"
+      },
+      {
+        "description": "Paracetamol 500mg Strip",
+        "quantity": "100.000",
+        "unit_price": "18.0000",
+        "amount": "1800.00"
+      },
+      {
+        "description": "Cement OPC 53 Grade 50kg",
+        "quantity": "1.000",
+        "unit_price": "400.7700",
+        "amount": "400.77"
+      },
+      {
+        "description": "Ball Pen (Box of 50)",
+        "quantity": "20.000",
+        "unit_price": "357.3200",
+        "amount": "7146.40"
+      },
+      {
+        "description": "Copper Wire 1.5 sq mm 90m",
+        "quantity": "2.000",
+        "unit_price": "1854.0000",
+        "amount": "3708.00"
+      },
+      {
+        "description": "Basmati Rice 25kg Bag",
+        "quantity": "6.000",
+        "unit_price": "1449.0000",
+        "amount": "8694.00"
+      },
+      {
+        "description": "TMT Steel Bar 12mm",
+        "quantity": "20.000",
+        "unit_price": "66.5900",
+        "amount": "1331.80"
+      },
+      {
+        "description": "Refined Sunflower Oil 15L",
+        "quantity": "4.000",
+        "unit_price": "2173.0000",
+        "amount": "8692.00"
+      }
+    ]
+  },
+  "failure": null,
+  "latency_ms": 4521,
+  "input_tokens": 715,
+  "output_tokens": 461,
+  "cost_usd": "0",
+  "list_price_usd": "0.00028055"
+}

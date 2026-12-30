@@ -1,0 +1,50 @@
+{
+  "invoice": {
+    "vendor": "Kaveri Suppliers LLP",
+    "invoice_number": "1115",
+    "invoice_date": "2026-03-17",
+    "currency": "INR",
+    "subtotal": "356420.58",
+    "tax": "63996.20",
+    "other_charges": "0.22",
+    "total": "420417.00",
+    "line_items": [
+      {
+        "description": "Ceiling Fan 1200mm",
+        "quantity": "100.000",
+        "unit_price": "2716.1000",
+        "amount": "271610.00"
+      },
+      {
+        "description": "Corrugated Carton Box",
+        "quantity": "20.000",
+        "unit_price": "37.0000",
+        "amount": "740.00"
+      },
+      {
+        "description": "Annual Maintenance Contract",
+        "quantity": "1.000",
+        "unit_price": "15207.6300",
+        "amount": "15207.63"
+      },
+      {
+        "description": "Masala Tea 1kg",
+        "quantity": "1.000",
+        "unit_price": "486.9500",
+        "amount": "486.95"
+      },
+      {
+        "description": "Office Table",
+        "quantity": "6.000",
+        "unit_price": "11396.0000",
+        "amount": "68376.00"
+      }
+    ]
+  },
+  "failure": null,
+  "latency_ms": 4302,
+  "input_tokens": 1324,
+  "output_tokens": 305,
+  "cost_usd": "0",
+  "list_price_usd": "0.00024518"
+}

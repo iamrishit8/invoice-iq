@@ -1,0 +1,32 @@
+{
+  "invoice": {
+    "vendor": "SHREE PHARMACY",
+    "invoice_number": "D-13711",
+    "invoice_date": "2022-02-02",
+    "currency": "INR",
+    "subtotal": "269.95",
+    "tax": "32.40",
+    "other_charges": "-0.35",
+    "total": "302.00",
+    "line_items": [
+      {
+        "description": "CTD T 12.5/40 TAB",
+        "quantity": "1.000",
+        "unit_price": "138.2700",
+        "amount": "128.59"
+      },
+      {
+        "description": "CTD T 12.5/40 TAB",
+        "quantity": "1.000",
+        "unit_price": "152.0000",
+        "amount": "141.36"
+      }
+    ]
+  },
+  "failure": null,
+  "latency_ms": 3262,
+  "input_tokens": 1324,
+  "output_tokens": 186,
+  "cost_usd": "0",
+  "list_price_usd": "0.00018568"
+}

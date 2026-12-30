@@ -1,0 +1,50 @@
+{
+  "invoice": {
+    "vendor": "Navkar Traders Private Limited",
+    "invoice_number": "TI-3952",
+    "invoice_date": "2026-08-12",
+    "currency": "INR",
+    "subtotal": "194699.96",
+    "tax": "32516.86",
+    "other_charges": "0.18",
+    "total": "227217.00",
+    "line_items": [
+      {
+        "description": "A4 Copier Paper 75 GSM",
+        "quantity": "2.000",
+        "unit_price": "315.0000",
+        "amount": "630.00"
+      },
+      {
+        "description": "Freight Charges (GTA)",
+        "quantity": "3.000",
+        "unit_price": "6485.0000",
+        "amount": "19455.00"
+      },
+      {
+        "description": "Split AC 1.5 Ton",
+        "quantity": "1.000",
+        "unit_price": "33324.0000",
+        "amount": "33324.00"
+      },
+      {
+        "description": "Copper Wire 1.5 sq mm 90m",
+        "quantity": "4.000",
+        "unit_price": "1717.7400",
+        "amount": "6870.96"
+      },
+      {
+        "description": "Office Table",
+        "quantity": "20.000",
+        "unit_price": "6721.0000",
+        "amount": "134420.00"
+      }
+    ]
+  },
+  "failure": null,
+  "latency_ms": 4775,
+  "input_tokens": 636,
+  "output_tokens": 321,
+  "cost_usd": "0",
+  "list_price_usd": "0.00020502"
+}
