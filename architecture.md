@@ -273,6 +273,8 @@ The free models cost $0. A README that says only "$0" tells the reader little, s
 | Strangers using up the quota | Limits per visitor and address, a daily limit for the whole app (`DAILY_REQUEST_LIMIT`, 40) and a reserve of the account's shared quota (`QUOTA_RESERVE`, 10) |
 | Leaked secrets or invoices | `.env` and `data/downloads/` are ignored by git. Logs hold no invoice text |
 
+**Prompt versions.** `tests/test_prompts.py` holds a hash of each prompt under its version (the extraction one includes the schema), so changing the text without raising `PROMPT_VERSION` fails the suite.
+
 `tests/test_injection.py` checks what our code guarantees. `evals/injection_check.py` tries planted text on the real model, which a mocked test cannot.
 
 The defences limit what an injection can do. They don't guarantee that the model ignores it.

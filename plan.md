@@ -183,7 +183,7 @@ Render's free tier sleeps after 15 idle minutes and takes about a minute to wake
 - [x] **7.1 Image fallbacks:** test the other free image models, retry once when busy
 - [x] **7.2 Shared quota:** check OpenRouter's account total and keep a reserve
 - [x] **7.3 Saved answers:** suggested questions that work with no quota
-- [ ] **7.4 Prompt guard:** a test fails if the prompt changes without a new version
+- [x] **7.4 Prompt guard:** a test fails if the prompt changes without a new version
 - [ ] **7.5 Repo tidy:** local tooling notes are no longer tracked
 
 **Done when:** tests pass and the sample flow works with no quota left.
