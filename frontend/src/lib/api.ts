@@ -9,7 +9,9 @@ export const ACCESS_HEADER = "X-Access-Code";
 
 export async function apiFetch(url: string, init: RequestInit = {}): Promise<Response> {
   const headers = new Headers(init.headers);
-  if (!headers.has(ACCESS_HEADER)) headers.set(ACCESS_HEADER, accessCode.get() ?? "");
+  // Only the owner has a code. Everyone else sends none.
+  const code = accessCode.get();
+  if (code && !headers.has(ACCESS_HEADER)) headers.set(ACCESS_HEADER, code);
   headers.set("X-Visitor-Id", visitorId(window.localStorage));
 
   let response: Response;
@@ -19,7 +21,7 @@ export async function apiFetch(url: string, init: RequestInit = {}): Promise<Res
     if (init.signal?.aborted) throw error;
     throw new Error("Cannot reach the server. Is the API running?");
   }
-  // The stored code stopped working, so ask for it again.
+  // The stored code stopped working, so go back to being a visitor.
   if (response.status === 401) accessCode.set(null);
   if (!response.ok) {
     throw new Error(errorMessage(await response.json().catch(() => null), response.status));

@@ -19,7 +19,7 @@ services:
         sync: false
       - key: DATABASE_READONLY_URL
         sync: false
-      - key: ACCESS_CODE
+      - key: ACCESS_CODE # optional owner mode
         sync: false
       - key: FRONTEND_ORIGIN
         sync: false

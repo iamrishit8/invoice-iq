@@ -174,7 +174,7 @@ Render's free tier sleeps after 15 idle minutes and takes about a minute to wake
 - [x] **6.1 Visitor sessions:** each browser sees only its own uploads and the demo invoices
 - [x] **6.2 Demo data:** made-up invoices with saved results, read-only, no model calls
 - [x] **6.3 Limits and clean-up:** per visitor and per IP, delete button, uploads removed after 24 hours
-- [ ] **6.4 Open access:** access code becomes an optional owner mode
+- [x] **6.4 Open access:** access code becomes an optional owner mode
 
 **Done when:** a new visitor can use the app without a code and cannot see another visitor's invoices.
 

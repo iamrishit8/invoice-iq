@@ -1,4 +1,4 @@
-/** The access code, kept in localStorage so it survives a reload. */
+/** The owner's access code, if they have entered one, kept in localStorage. */
 
 const KEY = "invoiceiq.accessCode";
 const listeners = new Set<() => void>();

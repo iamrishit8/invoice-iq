@@ -38,8 +38,6 @@ def create_app(settings: Settings | None = None, llm: LLMClient | None = None) -
 
     @asynccontextmanager
     async def lifespan(app: FastAPI):
-        if not access_code:
-            raise RuntimeError("Set ACCESS_CODE in backend/.env.")
         async with (
             create_pool(config.database_url) as pool,
             create_pool(config.database_readonly_url) as readonly_pool,
@@ -93,17 +91,22 @@ def create_app(settings: Settings | None = None, llm: LLMClient | None = None) -
     def get_pool(request: Request) -> AsyncConnectionPool:
         return request.app.state.pool
 
-    def get_visitor(request: Request) -> UUID:
+    def get_visitor(request: Request) -> UUID | None:
         return request.state.visitor_id
 
     Pool = Annotated[AsyncConnectionPool, Depends(get_pool)]
-    Visitor = Annotated[UUID, Depends(get_visitor)]
+    Visitor = Annotated[UUID | None, Depends(get_visitor)]
 
-    async def use_allowance(request: Request, visitor: UUID, kind: usage.Kind) -> None:
-        """Call just before a model will be asked. Raises if there is nothing left."""
+    async def use_allowance(request: Request, visitor: UUID | None, kind: usage.Kind) -> None:
+        """Call just before a model will be asked. Raises if there is nothing left.
+
+        The owner has no personal limit, only the app's own.
+        """
         pool = request.app.state.pool
         # If the whole app is out, the visitor should not be charged for being refused.
         await check_daily_limit(pool, config.daily_request_limit)
+        if request.state.owner:
+            return
         address = request.headers.get(config.client_ip_header) or (
             request.client.host if request.client else ""
         )
@@ -125,7 +128,8 @@ def create_app(settings: Settings | None = None, llm: LLMClient | None = None) -
         limit: Annotated[int, Query(ge=1, le=200)] = 100,
     ) -> calls.CallLog:
         quota = await request.app.state.llm.daily_quota()
-        return calls.CallLog(calls=await calls.list_calls(pool, limit, visitor), quota=quota)
+        found = await calls.list_calls(pool, limit, visitor, everyone=request.state.owner)
+        return calls.CallLog(calls=found, quota=quota)
 
     @app.post("/chat")
     async def chat(body: ChatRequest, request: Request, visitor: Visitor) -> StreamingResponse:
@@ -145,6 +149,8 @@ def create_app(settings: Settings | None = None, llm: LLMClient | None = None) -
     async def upload_invoice(
         file: UploadFile, request: Request, response: Response, pool: Pool, visitor: Visitor
     ) -> invoices.InvoiceOut:
+        if visitor is None:  # the owner, without one, would save a row nobody could see
+            raise HTTPException(400, f"Send a UUID in {VISITOR_HEADER} to upload.")
         # One byte over the limit is enough to know it is too large.
         data = await file.read(MAX_BYTES + 1)
         invoice, created = await invoices.process_upload(

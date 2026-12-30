@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 
-import { AccessGate } from "@/components/access-gate";
+import { Nav } from "@/components/nav";
+import { OwnerAccess } from "@/components/owner-access";
 import { WakingUp } from "@/components/waking-up";
 
 import "./globals.css";
@@ -15,7 +16,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="en">
       <body className="antialiased">
         <WakingUp />
-        <AccessGate>{children}</AccessGate>
+        <Nav />
+        <main className="mx-auto w-full max-w-4xl px-4 py-6">{children}</main>
+        <footer className="mx-auto w-full max-w-4xl px-4 py-6 text-xs text-gray-500">
+          <OwnerAccess />
+        </footer>
       </body>
     </html>
   );

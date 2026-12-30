@@ -14,7 +14,9 @@ TEST_READER = "postgresql://invoiceiq_reader:invoiceiq_reader@localhost:5432/inv
 ACCESS_CODE = "test-code"
 VISITOR = UUID("11111111-1111-4111-8111-111111111111")
 OTHER_VISITOR = UUID("22222222-2222-4222-8222-222222222222")
-HEADERS = {"X-Access-Code": ACCESS_CODE, "X-Visitor-Id": str(VISITOR)}
+# An ordinary visitor. The owner also sends the code.
+HEADERS = {"X-Visitor-Id": str(VISITOR)}
+OWNER = HEADERS | {"X-Access-Code": ACCESS_CODE}
 
 
 @pytest.fixture(scope="session")

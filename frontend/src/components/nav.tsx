@@ -3,8 +3,6 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-import { accessCode } from "@/lib/access-code";
-
 const LINKS = [
   { href: "/", label: "Upload" },
   { href: "/invoices", label: "Invoices" },
@@ -27,9 +25,6 @@ export function Nav() {
             </Link>
           );
         })}
-        <button className="ml-auto cursor-pointer" onClick={() => accessCode.set(null)}>
-          Sign out
-        </button>
       </nav>
     </header>
   );

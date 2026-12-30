@@ -13,17 +13,19 @@ flowchart LR
     A -->|llm.py only| O[OpenRouter]
 ```
 
-FastAPI owns all logic, the database and the OpenRouter key. The frontend only displays things. The browser calls FastAPI directly, sending an access code in the `X-Access-Code` header, and CORS allows only the frontend's address (`FRONTEND_ORIGIN`). Every path except `/health` needs the code, and the server does not start without `ACCESS_CODE` set. The frontend keeps the code in the browser's local storage.
+FastAPI owns all logic, the database and the OpenRouter key. The frontend only displays things. The browser calls FastAPI directly, and CORS allows only the frontend's address (`FRONTEND_ORIGIN`). No sign-in or code is needed.
+
+**Owner mode** is optional. A request with the right `X-Access-Code` has no visitor or address limit and sees the whole call log. It does not lift OpenRouter's cap or `DAILY_REQUEST_LIMIT`, and it shows no one else's invoices: the owner's data is still tied to their own visitor ID. A wrong code is a 401, never a silent fall back. With `ACCESS_CODE` empty there is no owner mode. The frontend offers it through a footer link and keeps the code in local storage.
 
 ## Who sees what
 
-The browser makes a random UUID once (`crypto.randomUUID`), keeps it in local storage and sends it as `X-Visitor-Id`. Every request except `/health` needs one. An upload is saved with that ID, and a visitor sees their own rows and the demo rows (`is_demo`), nothing else. A row with no visitor that is not a demo (saved before visitors existed) is hidden from everyone and never deleted.
+The browser makes a random UUID once (`crypto.randomUUID`), keeps it in local storage and sends it as `X-Visitor-Id`. Every request except `/health` needs a valid one; only the owner may leave it out, and then sees the demo rows and cannot upload. An upload is saved with that ID, and a visitor sees their own rows and the demo rows (`is_demo`), nothing else. A row with no visitor that is not a demo (saved before visitors existed) is hidden from everyone and never deleted.
 
 | Path to a row | How it is filtered |
 |---|---|
 | List, get, correct, duplicate check, file-hash lookup | `VISIBLE` in `invoices.py`, part of the query. Another visitor's invoice is a 404 |
 | Chat tools | The same condition in every query, and row-level security for `invoiceiq_reader` |
-| Call log | `llm_calls.visitor_id` matches the caller |
+| Call log | `llm_calls.visitor_id` matches the caller. The owner sees all of it |
 
 For the chat tools, `run_tool` sets `app.visitor_id` for the length of one transaction, and the policies on `invoices` and `line_items` read it. The model never chooses it. The app's own database user owns the tables, so row-level security does not apply to it: its queries must filter.
 
@@ -55,9 +57,9 @@ The same PDFs are served from `frontend/public/samples/`. Uploading one matches 
 ```
 backend/
   app/
-    main.py          app setup, CORS, access code, routes
+    main.py          app setup, CORS, caller identification, routes
     config.py        settings from environment variables
-    access.py        access code check
+    access.py        visitor ID and owner code
     limits.py        daily request guard, body size limit
     usage.py         daily limits per visitor and per address
     cleanup.py       deletes uploads after 24 hours
@@ -259,7 +261,7 @@ The free models cost $0. A README that says only "$0" tells the reader little, s
 | Model writes harmful SQL | It can't write SQL. Arguments are typed and passed as parameters, and the database user is read-only |
 | Harmful content in an answer | Shown as plain text: no HTML, no remote images |
 | Harmful upload | Type, size and page limits. Files are processed in memory and not kept |
-| Strangers using up the quota | Access code, limits per visitor and address, and a daily limit for the whole app (`DAILY_REQUEST_LIMIT`, 40) |
+| Strangers using up the quota | Limits per visitor and address, and a daily limit for the whole app (`DAILY_REQUEST_LIMIT`, 40) |
 | Leaked secrets or invoices | `.env` and `data/downloads/` are ignored by git. Logs hold no invoice text |
 
 `tests/test_injection.py` checks what our code guarantees. `evals/injection_check.py` tries planted text on the real model, which a mocked test cannot.

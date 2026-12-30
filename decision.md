@@ -97,7 +97,7 @@ Each entry says what we chose, why, and what we gave up. Newest at the bottom. D
 **Gave up:** a second connection URL to configure, and the migrating user needs permission to create roles.
 
 ### D-16: The access code is checked by middleware, before the body is read
-*Accepted, 30 Dec 2026*
+*Accepted, 30 Dec 2026. Replaced by D-23*
 
 **Why:** a route dependency runs after FastAPI has parsed the request, so a stranger could make the server receive a 10 MB upload before being refused. The server also refuses to start with no code set, so a forgotten variable cannot leave a deployment open.
 **Gave up:** user accounts. Everyone shares one code, and it sits in the browser's local storage.
@@ -137,3 +137,9 @@ Each entry says what we chose, why, and what we gave up. Newest at the bottom. D
 
 **Why:** everyone shares 50 requests a day. A visitor ID costs nothing to replace, so the address is limited too. Uploads are deleted after 24 hours because a public demo has no reason to hold strangers' files, and the free database is small.
 **Gave up:** fairness for people behind one address, who share its limit. A use is spent even when the model then fails, because refunds would let someone retry without end. Someone with many addresses can still use up the app's share, and `DAILY_REQUEST_LIMIT` is then the only guard.
+
+### D-23: The app is open, and the access code is only for the owner
+*Accepted, 31 Dec 2026. Replaces D-16*
+
+**Why:** a portfolio project nobody can try shows little. Visitor IDs (D-20) keep people's invoices apart and limits (D-22) protect the quota, so the code no longer has to do either. The callers are still identified by middleware, before a body is read.
+**Gave up:** keeping strangers out. Anyone can now send files and spend the app's share of the quota, and a wrong owner code can be guessed at without a limit, so the code must be long and random.

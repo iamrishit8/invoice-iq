@@ -136,7 +136,7 @@ async def _save(
 async def _is_possible_duplicate(
     conn: AsyncConnection,
     invoice: InvoiceExtraction,
-    visitor_id: UUID,
+    visitor_id: UUID | None,
     excluding: UUID | None = None,
 ) -> bool:
     if not invoice.vendor or not invoice.invoice_number:
@@ -189,14 +189,14 @@ async def read_invoice(
 
 
 async def get_invoice(
-    pool: AsyncConnectionPool, invoice_id: UUID, visitor_id: UUID
+    pool: AsyncConnectionPool, invoice_id: UUID, visitor_id: UUID | None
 ) -> InvoiceOut | None:
     async with pool.connection() as conn:
         return await read_invoice(conn, invoice_id, visitor_id)
 
 
 async def list_invoices(
-    pool: AsyncConnectionPool, visitor_id: UUID, status: str | None, limit: int
+    pool: AsyncConnectionPool, visitor_id: UUID | None, status: str | None, limit: int
 ) -> list[InvoiceSummary]:
     async with pool.connection() as conn:
         cursor = conn.cursor(row_factory=dict_row)
@@ -210,7 +210,7 @@ async def list_invoices(
 
 
 async def update_invoice(
-    pool: AsyncConnectionPool, invoice_id: UUID, update: InvoiceUpdate, visitor_id: UUID
+    pool: AsyncConnectionPool, invoice_id: UUID, update: InvoiceUpdate, visitor_id: UUID | None
 ) -> InvoiceOut | None:
     current = await get_invoice(pool, invoice_id, visitor_id)
     if current is None:
@@ -246,7 +246,9 @@ async def update_invoice(
     return await get_invoice(pool, invoice_id, visitor_id)
 
 
-async def delete_invoice(pool: AsyncConnectionPool, invoice_id: UUID, visitor_id: UUID) -> bool:
+async def delete_invoice(
+    pool: AsyncConnectionPool, invoice_id: UUID, visitor_id: UUID | None
+) -> bool:
     """False if there is no such invoice for this visitor. Line items go with it."""
     current = await get_invoice(pool, invoice_id, visitor_id)
     if current is None:

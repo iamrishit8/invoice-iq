@@ -2,7 +2,7 @@
 
 Upload a GST invoice (PDF or photo). A language model extracts its fields into Postgres, Python checks the arithmetic, and you ask questions about your purchases in a streaming chat that uses tool calling.
 
-**Live:** https://invoiceiq-gamma.vercel.app (needs an access code, because everyone shares one small daily quota).
+**Live:** https://invoiceiq-gamma.vercel.app (no sign-up; daily limits apply, because everyone shares one small quota).
 
 It runs on free models only, so **use public or made-up invoices only**: free model hosts may keep what they receive.
 
@@ -73,7 +73,7 @@ You need Docker, [uv](https://docs.astral.sh/uv/), pnpm and an [OpenRouter](http
 
 ```bash
 docker compose up -d db
-cp backend/.env.example backend/.env    # add your key and choose an access code
+cp backend/.env.example backend/.env    # add your key
 cd backend && uv run python -m app.migrate && uv run fastapi dev app/main.py
 ```
 
@@ -111,7 +111,7 @@ Prompts were tuned on 10 invoices and tested on 30 others. One wrong field makes
 - A wrong tax amount can pass the arithmetic check. Passing it does not mean the values match the paper.
 - Only the default model has read an image successfully. If it is down, scans and photos may fail.
 - 50 model requests a day, shared by everyone using the app.
-- One shared access code, no user accounts. No GSTIN, HSN or CGST/SGST/IGST split.
+- No user accounts: a random ID in the browser keeps uploads apart, and they are deleted after 24 hours. No GSTIN, HSN or CGST/SGST/IGST split.
 - The defences against instructions hidden in invoices limit what they can do. They do not guarantee the model ignores them.
 - On Render's free tier the server sleeps after 15 idle minutes and takes about a minute to wake.
 

@@ -38,12 +38,15 @@ class CallLog(BaseModel):
     quota: Quota | None  # None when OpenRouter could not be asked
 
 
-async def list_calls(pool: AsyncConnectionPool, limit: int, visitor_id: UUID) -> list[Call]:
-    """This visitor's calls only."""
+async def list_calls(
+    pool: AsyncConnectionPool, limit: int, visitor_id: UUID | None, *, everyone: bool = False
+) -> list[Call]:
+    """This visitor's calls only, unless `everyone`, which is for the owner."""
     async with pool.connection() as conn:
         cursor = conn.cursor(row_factory=dict_row)
         await cursor.execute(
-            "SELECT * FROM llm_calls WHERE visitor_id = %s ORDER BY id DESC LIMIT %s",
-            (visitor_id, limit),
+            "SELECT * FROM llm_calls WHERE %(everyone)s OR visitor_id = %(visitor_id)s::uuid "
+            "ORDER BY id DESC LIMIT %(limit)s",
+            {"everyone": everyone, "visitor_id": visitor_id, "limit": limit},
         )
         return [Call.model_validate(row) for row in await cursor.fetchall()]
