@@ -71,7 +71,7 @@ async def extract_missing(
         document = ingest((downloads / entry["file"]).read_bytes())
         calls.clear()
         try:
-            reply = await extract(llm, document, purpose="eval")
+            reply = await extract(llm, document, purpose="eval", retry_when_busy=False)
             invoice = reply.value.model_dump(mode="json")
         except QuotaExhausted as error:
             print(error)

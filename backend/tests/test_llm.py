@@ -83,3 +83,37 @@ def test_schema_goes_into_the_prompt_when_the_model_cannot_enforce_it() -> None:
     assert loose["response_format"] == {"type": "json_object"}
     assert '{"type":"object"}' in loose["messages"][0]["content"]
     assert MESSAGES[0]["content"] == "s"  # the caller's list is not changed
+
+
+def test_when_every_host_is_busy_it_waits_and_asks_the_first_model_once_more() -> None:
+    api = FakeAPI(http_error(503), reply("hello"))
+    records, waits = [], []
+    llm = client(api, records, only=ModelInfo())
+
+    async def sleep(seconds: float) -> None:
+        waits.append(seconds)
+
+    llm._sleep = sleep
+
+    assert ask(llm).value == "hello"
+    assert len(waits) == 1
+    assert [r.status for r in records] == ["http_503", "ok"]
+
+
+def test_the_retry_takes_the_last_attempt_and_never_adds_one() -> None:
+    api = FakeAPI(*(http_error(429) for _ in range(4)))
+    records = []
+
+    with pytest.raises(LLMError, match="busy"):
+        ask(client(api, records, a=ModelInfo(), b=ModelInfo(), c=ModelInfo()))
+
+    assert [r.model for r in records] == ["a:free", "b:free", "a:free"]
+
+
+def test_a_failure_that_is_not_busyness_is_not_retried() -> None:
+    api = FakeAPI(http_error(500), reply("no"))
+
+    with pytest.raises(LLMError, match="No model could answer"):
+        ask(client(api, [], only=ModelInfo()))
+
+    assert len(api.requests) == 1

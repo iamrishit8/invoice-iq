@@ -196,7 +196,9 @@ LLM_BACKUP_MODELS=nvidia/nemotron-3.5-super-vl:free,google/gemma-4-31b-it:free,g
 | Backup 4 | `z-ai/glm-5.3:free` | No | Yes | 429 from the host |
 | Backup 5 | `prime-intellect/intellect-4:free` | No | Yes | 429 from the host |
 
-Only two of the six have answered so far, and **only the default has read an image.** If it is down, uploads of scans and photos may fail. Re-run `uv run python -m evals.model_check` to see the current state.
+Only two of the six have answered so far, and **only the default has read an image.** If it is down, uploads of scans and photos may fail. The order of the backups is therefore a guess, not a result.
+
+On 31 Dec 2026 each of the four other free models that can read images got one request with a picture of a sample invoice (`uv run python -m evals.image_check <model> ...`). `nemotron-3.5-super-vl` and `nemotron-3-nano-omni` returned 503, and both `gemma-4` models returned 429. None read the image.
 
 - **Free only:** the app refuses to start if any model name doesn't end in `:free`.
 - **What each model can do** is read from OpenRouter's public model list at startup, which isn't an LLM request. Images skip text-only models, and chat skips models without tool support. Models without strict schemas get the schema in the prompt. Pydantic checks every reply either way.
@@ -229,6 +231,7 @@ A retry goes to the next model in the list, not back to the one that just failed
 | Failure | Response |
 |---|---|
 | Model busy (429 from its host), timeout or 5xx | Next model |
+| Every attempt so far found a busy host (429 or 503) | Wait 5 seconds and ask the first model once more, in place of the last attempt. If that fails too, the message suggests a sample |
 | Reply fails validation, or is cut off | Next model. A partial invoice is never saved |
 | Our per-minute limit (429) | Wait as long as the header says, then try again |
 | Our daily limit (429) | Stop at once and say when it resets. Backups share the same quota |

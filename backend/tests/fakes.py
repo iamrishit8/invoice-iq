@@ -93,4 +93,8 @@ def client(api: FakeAPI, records: list[CallRecord], **catalog: ModelInfo) -> LLM
         return len(records)
 
     models = {f"{name}:free": info for name, info in catalog.items()}
-    return LLMClient(list(models), models, api, record)
+
+    async def no_wait(seconds: float) -> None:
+        pass
+
+    return LLMClient(list(models), models, api, record, sleep=no_wait)

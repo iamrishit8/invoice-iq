@@ -180,7 +180,7 @@ Render's free tier sleeps after 15 idle minutes and takes about a minute to wake
 
 ## Phase 7: Shipping risks
 
-- [ ] **7.1 Image fallbacks:** test the other free image models, retry once when busy
+- [x] **7.1 Image fallbacks:** test the other free image models, retry once when busy
 - [ ] **7.2 Shared quota:** check OpenRouter's account total and keep a reserve
 - [ ] **7.3 Saved answers:** suggested questions that work with no quota
 - [ ] **7.4 Prompt guard:** a test fails if the prompt changes without a new version

@@ -43,6 +43,8 @@ async def extract(
     purpose: str = "extract",
     models: list[str] | None = None,
     visitor_id: UUID | None = None,
+    max_attempts: int = 3,
+    retry_when_busy: bool = True,
 ) -> LLMResult:
     return await llm.complete(
         purpose=purpose,
@@ -53,4 +55,6 @@ async def extract(
         has_images=document.source_kind == "image",
         models=models,
         visitor_id=visitor_id,
+        max_attempts=max_attempts,
+        retry_when_busy=retry_when_busy,
     )

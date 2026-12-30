@@ -42,7 +42,9 @@ async def main() -> None:
             document = ingest((SAMPLES / f"{name}.pdf").read_bytes())
             try:
                 # "eval" keeps these deliberate requests out of the app's daily share.
-                result = await extract(llm, document, purpose="eval", models=[model])
+                result = await extract(
+                    llm, document, purpose="eval", models=[model], retry_when_busy=False
+                )
             except LLMError as error:
                 print(f"{name}: failed, {error}")
                 break  # never spend more on a model that is not answering

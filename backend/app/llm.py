@@ -22,6 +22,12 @@ TIMEOUT_SECONDS = 90
 MAX_OUTPUT_TOKENS = 4000
 REST_SECONDS = 600
 MAX_WAIT_SECONDS = 65
+BUSY_STATUSES = ("http_429", "http_503")  # the model's host had no room
+BUSY_WAIT_SECONDS = 5
+BUSY_MESSAGE = (
+    "The free models are busy right now. Try again in a few minutes, or use a sample, "
+    "which needs no model."
+)
 
 log = logging.getLogger(__name__)
 
@@ -167,10 +173,12 @@ class LLMClient:
         max_attempts: int = 3,
         models: list[str] | None = None,
         visitor_id: UUID | None = None,
+        retry_when_busy: bool = True,
     ) -> LLMResult:
         """Returns the first reply that `parse` accepts, moving to the next model on failure.
 
         `parse` raises ValueError to reject a reply. `messages[0]` must be the system message.
+        Measuring runs turn `retry_when_busy` off, so they make only the requests they announce.
         """
         candidates = self._candidates(
             models or self.models, has_images=has_images, has_tools=bool(tools)
@@ -182,7 +190,15 @@ class LLMClient:
         waited = False
         index = 0
         attempts = 0
-        while attempts < max_attempts and index < len(candidates):
+        busy = 0  # attempts that failed only because a host was busy
+        retried = not retry_when_busy
+        while attempts < max_attempts:
+            if not retried and _should_retry(busy, attempts, index, len(candidates), max_attempts):
+                retried = True
+                candidates.insert(index, candidates[0])  # the preferred model, once more
+                await self._sleep(BUSY_WAIT_SECONDS)
+            if index >= len(candidates):
+                break
             model = candidates[index]
             attempts += 1
             if self._before_attempt:
@@ -217,10 +233,11 @@ class LLMClient:
                 waited = True
                 await self._sleep(wait)
                 continue  # same model: it was our own per-minute limit, not the model
+            busy += record.status in BUSY_STATUSES
             self._rest(model)
             index += 1
 
-        raise LLMError("No model could answer. Please try again in a few minutes.")
+        raise _no_answer(busy, attempts)
 
     async def stream(
         self,
@@ -246,7 +263,15 @@ class LLMClient:
         waited = False
         index = 0
         attempts = 0
-        while attempts < max_attempts and index < len(candidates):
+        busy = 0  # attempts that failed only because a host was busy
+        retried = False
+        while attempts < max_attempts:
+            if not retried and _should_retry(busy, attempts, index, len(candidates), max_attempts):
+                retried = True
+                candidates.insert(index, candidates[0])  # the preferred model, once more
+                await self._sleep(BUSY_WAIT_SECONDS)
+            if index >= len(candidates):
+                break
             model = candidates[index]
             attempts += 1
             if self._before_attempt:
@@ -299,10 +324,11 @@ class LLMClient:
                 waited = True
                 await self._sleep(wait)
                 continue
+            busy += record.status in BUSY_STATUSES
             self._rest(model)
             index += 1
 
-        raise LLMError("No model could answer. Please try again in a few minutes.")
+        raise _no_answer(busy, attempts)
 
     def _rest(self, model: str) -> None:
         self._resting_until[model] = time.monotonic() + REST_SECONDS
@@ -355,6 +381,23 @@ class LLMClient:
             record.list_price_usd = (
                 usage.prompt_tokens * info.input_price + usage.completion_tokens * info.output_price
             )
+
+
+def _should_retry(busy: int, attempts: int, index: int, models: int, max_attempts: int) -> bool:
+    """Is it time to wait a moment and ask again?
+
+    Only when every attempt so far found a busy host: after the last model, or before the last
+    attempt if at least two have been tried.
+    """
+    if not attempts or busy < attempts:
+        return False
+    return index >= models or (attempts == max_attempts - 1 and attempts >= 2)
+
+
+def _no_answer(busy: int, attempts: int) -> LLMError:
+    if busy == attempts:
+        return LLMError(BUSY_MESSAGE)
+    return LLMError("No model could answer. Please try again in a few minutes.")
 
 
 def _note_failure(record: CallRecord, error: Exception, *, may_wait: bool) -> float | None:
