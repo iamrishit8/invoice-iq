@@ -12,7 +12,7 @@ from fastapi.responses import JSONResponse, StreamingResponse
 from psycopg_pool import AsyncConnectionPool
 
 from app import calls, invoices, usage
-from app.access import HEADER, VISITOR_HEADER, IdentifyCaller
+from app.access import HEADER, VISITOR_HEADER, IdentifyCaller, client_address
 from app.chat import ChatRequest, run_chat
 from app.cleanup import delete_expired, delete_expired_hourly
 from app.config import Settings, get_settings
@@ -63,7 +63,7 @@ def create_app(settings: Settings | None = None, llm: LLMClient | None = None) -
     # The last one added runs first. CORS has to wrap the access check, or the browser
     # could not read the 401 and would report a network error.
     app.add_middleware(LimitBodySize)
-    app.add_middleware(IdentifyCaller, code=access_code)
+    app.add_middleware(IdentifyCaller, code=access_code, ip_header=config.client_ip_header)
     app.add_middleware(
         CORSMiddleware,
         allow_origins=[config.frontend_origin],
@@ -108,9 +108,7 @@ def create_app(settings: Settings | None = None, llm: LLMClient | None = None) -
         if request.state.owner:
             return
         await check_shared_quota(request.app.state.llm, config.quota_reserve)
-        address = request.headers.get(config.client_ip_header) or (
-            request.client.host if request.client else ""
-        )
+        address = client_address(request.scope, config.client_ip_header)
         visitor_limit, ip_limit = daily_limits[kind]
         await usage.take(
             pool,

@@ -60,3 +60,43 @@ def test_an_oversized_body_is_refused(settings: Settings) -> None:
         )
 
     assert response.status_code == 413
+
+
+def test_a_chunked_body_is_not_read_past_the_limit(settings: Settings) -> None:
+    """It has no Content-Length to judge it by."""
+    llm = client(FakeAPI(), [], only=ModelInfo())
+    app = create_app(settings, llm)
+    chunk = bytes(1_000_000)
+    part = b'--x\r\nContent-Disposition: form-data; name="file"; filename="a.pdf"\r\n\r\n'
+    received, sent = [], []
+
+    async def receive() -> dict:
+        received.append(1)
+        body = part if len(received) == 1 else chunk
+        return {"type": "http.request", "body": body, "more_body": len(received) < 100}
+
+    async def send(message: dict) -> None:
+        sent.append(message)
+
+    scope = {
+        "type": "http",
+        "asgi": {"version": "3.0"},
+        "http_version": "1.1",
+        "method": "POST",
+        "scheme": "http",
+        "path": "/invoices",
+        "raw_path": b"/invoices",
+        "query_string": b"",
+        "root_path": "",
+        "client": ("203.0.113.1", 1),
+        "server": ("test", 80),
+        "headers": [
+            (b"content-type", b"multipart/form-data; boundary=x"),
+            (b"transfer-encoding", b"chunked"),
+            (b"x-visitor-id", HEADERS["X-Visitor-Id"].encode()),
+        ],
+    }
+    asyncio.run(app(scope, receive, send))
+
+    assert sent[0]["status"] == 413
+    assert len(received) == 12  # the header, then just enough megabytes to pass the limit

@@ -2,14 +2,16 @@
 
 from psycopg_pool import AsyncConnectionPool
 from starlette.datastructures import Headers
+from starlette.exceptions import HTTPException
 from starlette.responses import JSONResponse
-from starlette.types import ASGIApp, Receive, Scope, Send
+from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 from app.ingest import MAX_BYTES
 from app.llm import LLMClient, QuotaExhausted
 
 # A multipart upload is a little larger than the file inside it.
 MAX_BODY_BYTES = MAX_BYTES + 100_000
+TOO_LARGE = "The file is larger than 10 MB."
 
 
 async def check_daily_limit(pool: AsyncConnectionPool, limit: int) -> None:
@@ -47,18 +49,33 @@ async def check_shared_quota(llm: LLMClient, reserve: int) -> None:
 
 
 class LimitBodySize:
-    """Refuses a request that announces a huge body, before any of it is read."""
+    """Stops reading a body that is too large.
+
+    A request that announces its size is refused before any of it is read. A chunked one has no
+    Content-Length, so the bytes are also counted as they arrive.
+    """
 
     def __init__(self, app: ASGIApp) -> None:
         self.app = app
 
     async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
-        if scope["type"] == "http":
-            length = Headers(scope=scope).get("content-length", "")
-            if length.isdigit() and int(length) > MAX_BODY_BYTES:
-                response = JSONResponse(
-                    {"detail": "The file is larger than 10 MB."}, status_code=413
-                )
-                await response(scope, receive, send)
-                return
-        await self.app(scope, receive, send)
+        if scope["type"] != "http":
+            await self.app(scope, receive, send)
+            return
+        length = Headers(scope=scope).get("content-length", "")
+        if length.isdigit() and int(length) > MAX_BODY_BYTES:
+            response = JSONResponse({"detail": TOO_LARGE}, status_code=413)
+            await response(scope, receive, send)
+            return
+        read = 0
+
+        async def counted() -> Message:
+            nonlocal read
+            message = await receive()
+            read += len(message.get("body", b""))
+            if read > MAX_BODY_BYTES:
+                # Raised inside whatever is reading the body, and answered as a normal error.
+                raise HTTPException(413, TOO_LARGE)
+            return message
+
+        await self.app(scope, counted, send)

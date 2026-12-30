@@ -15,16 +15,21 @@ Kind = Literal["upload", "question"]
 LOCK = 721_001
 
 
-def hash_ip(address: str, secret: str) -> str:
-    """An HMAC, so the table alone cannot be turned back into addresses."""
+def network_of(address: str) -> str:
+    """What one caller's limits are counted against."""
     try:
         parsed = ip_address(address)
     except ValueError:
         parsed = None
     # One IPv6 subscriber has a whole /64 to pick addresses from.
     if isinstance(parsed, IPv6Address):
-        address = str(ip_network(f"{address}/64", strict=False))
-    return hmac.new(secret.encode(), address.encode(), hashlib.sha256).hexdigest()
+        return str(ip_network(f"{address}/64", strict=False))
+    return address
+
+
+def hash_ip(address: str, secret: str) -> str:
+    """An HMAC, so the table alone cannot be turned back into addresses."""
+    return hmac.new(secret.encode(), network_of(address).encode(), hashlib.sha256).hexdigest()
 
 
 async def take(

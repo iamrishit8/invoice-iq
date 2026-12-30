@@ -15,7 +15,7 @@ flowchart LR
 
 FastAPI owns all logic, the database and the OpenRouter key. The frontend only displays things. The browser calls FastAPI directly, and CORS allows only the frontend's address (`FRONTEND_ORIGIN`). No sign-in or code is needed.
 
-**Owner mode** is optional. A request with the right `X-Access-Code` has no visitor or address limit and sees the whole call log. It does not lift OpenRouter's cap or `DAILY_REQUEST_LIMIT`, and it shows no one else's invoices: the owner's data is still tied to their own visitor ID. A wrong code is a 401, never a silent fall back. With `ACCESS_CODE` empty there is no owner mode. The frontend offers it through a footer link and keeps the code in local storage.
+**Owner mode** is optional. A request with the right `X-Access-Code` has no visitor or address limit and sees the whole call log. It does not lift OpenRouter's cap or `DAILY_REQUEST_LIMIT`, and it shows no one else's invoices: the owner's data is still tied to their own visitor ID. A wrong code is a 401, never a silent fall back. After 5 wrong codes from one address in 15 minutes, any code from it is a 429 until the oldest guess ages out; the count is in memory, so a restart clears it. With `ACCESS_CODE` empty there is no owner mode. The frontend offers it through a footer link and keeps the code in local storage.
 
 ## Who sees what
 
@@ -243,7 +243,7 @@ A retry goes to the next model in the list, not back to the one that just failed
 | Our daily limit (429) | Stop at once and say when it resets. Backups share the same quota |
 | Failure after a chat answer has started streaming | Show an error. Switching models mid-sentence would garble the answer |
 
-Before each attempt, the app counts the day's `extract` and `chat` rows in `llm_calls` that reached a model, and stops at `DAILY_REQUEST_LIMIT` with a message saying when it resets. Requests arriving together can overshoot by a few. A request whose `Content-Length` is over about 10 MB gets a 413 before its body is read.
+Before each attempt, the app counts the day's `extract` and `chat` rows in `llm_calls` that reached a model, and stops at `DAILY_REQUEST_LIMIT` with a message saying when it resets. Requests arriving together can overshoot by a few. A request whose `Content-Length` is over about 10 MB gets a 413 before its body is read. A chunked request has no length, so its bytes are counted as they arrive and reading stops at the same size.
 
 An upload makes 3 requests at most and a chat question 4, counting every attempt. On 29 Dec 2026, failed attempts (429 and 503) did not count against the daily quota. The OpenAI SDK's automatic retries are switched off, because they would spend quota without being logged.
 

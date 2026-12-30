@@ -1,5 +1,6 @@
 """Owner mode: no personal limits and the whole call log, but no one else's invoices."""
 
+from app import access
 from tests.conftest import OTHER_VISITOR, OWNER
 from tests.fakes import Stream, reply
 from tests.test_invoices import App, answer, upload
@@ -41,3 +42,21 @@ def test_the_owner_sees_every_call_but_not_other_peoples_invoices(settings) -> N
 
     assert len(log) == 1
     assert (listed, read.status_code) == ([], 404)
+
+
+def test_wrong_codes_are_limited_per_address(settings, monkeypatch) -> None:
+    now = [1000.0]
+    monkeypatch.setattr(access.time, "monotonic", lambda: now[0])
+    guesser = {"CF-Connecting-IP": "203.0.113.9"}
+    wrong = {"X-Access-Code": "guess"}
+    with App(settings) as client:
+        tries = [client.get("/invoices", headers=guesser | wrong) for _ in range(6)]
+        right_but_locked = client.get("/invoices", headers=OWNER | guesser)
+        as_visitor = client.get("/invoices", headers=guesser)
+        elsewhere = client.get("/invoices", headers=OWNER | {"CF-Connecting-IP": "198.51.100.1"})
+        now[0] += access.LOCKOUT_SECONDS + 1
+        later = client.get("/invoices", headers=OWNER | guesser)
+
+    assert [r.status_code for r in tries] == [401] * 5 + [429]
+    assert right_but_locked.status_code == 429
+    assert [r.status_code for r in (as_visitor, elsewhere, later)] == [200] * 3

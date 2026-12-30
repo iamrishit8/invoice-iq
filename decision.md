@@ -155,3 +155,9 @@ Each entry says what we chose, why, and what we gave up. Newest at the bottom. D
 
 **Why:** the chat is the part of the demo most likely to meet a busy model or an empty quota. A real answer, recorded once and labelled as saved, still shows what the tools do.
 **Gave up:** a live model call behind those buttons, and they cover only the demo invoices, not a visitor's uploads. If the demo data changes, they must be recorded again, and a test says so.
+
+### D-26: Wrong owner codes are limited per address, in memory
+*Accepted, 31 Dec 2026. Removes the gap noted in D-23*
+
+**Why:** the app is public, so the code could be guessed at without end. Five wrong codes in 15 minutes from one address stop further tries. One server process makes a dictionary enough.
+**Gave up:** the count is lost on a restart or sleep, someone with many addresses gets more guesses, and the owner is locked out too if someone on the same network guessed. The code must still be long and random.
