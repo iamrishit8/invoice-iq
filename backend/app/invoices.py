@@ -2,6 +2,7 @@
 
 import asyncio
 import datetime as dt
+from collections.abc import Awaitable, Callable
 from uuid import UUID
 
 from psycopg import AsyncConnection, sql
@@ -74,14 +75,20 @@ async def process_upload(
     *,
     purpose: str = "extract",
     models: list[str] | None = None,
+    before_model_call: Callable[[], Awaitable[None]] | None = None,
 ) -> tuple[InvoiceOut, bool]:
-    """Returns the invoice and whether it is new. A file this visitor has seen costs no call."""
+    """Returns the invoice and whether it is new. A file this visitor has seen costs no call.
+
+    `before_model_call` runs only if a model is about to be asked, and raises to stop it.
+    """
     document = await asyncio.to_thread(ingest, data)
     async with pool.connection() as conn:
         existing = await _id_for_hash(conn, document.sha256, visitor_id)
     if existing:
         return await get_invoice(pool, existing, visitor_id), False
 
+    if before_model_call:
+        await before_model_call()
     result = await extract(llm, document, purpose=purpose, models=models, visitor_id=visitor_id)
     invoice_id, created = await _save(pool, document, result.value, visitor_id)
     async with pool.connection() as conn:
@@ -237,3 +244,18 @@ async def update_invoice(
             await conn.execute("DELETE FROM line_items WHERE invoice_id = %s", (invoice_id,))
             await _insert_items(conn, invoice_id, merged.line_items)
     return await get_invoice(pool, invoice_id, visitor_id)
+
+
+async def delete_invoice(pool: AsyncConnectionPool, invoice_id: UUID, visitor_id: UUID) -> bool:
+    """False if there is no such invoice for this visitor. Line items go with it."""
+    current = await get_invoice(pool, invoice_id, visitor_id)
+    if current is None:
+        return False
+    if current.is_demo:
+        raise DemoReadOnly("Sample invoices can't be deleted.")
+    async with pool.connection() as conn:
+        cursor = await conn.execute(
+            "DELETE FROM invoices WHERE id = %s AND visitor_id = %s AND NOT is_demo",
+            (invoice_id, visitor_id),
+        )
+        return cursor.rowcount == 1

@@ -49,7 +49,8 @@ export default function UploadPage() {
       <h1 className="text-2xl font-semibold">Upload an invoice</h1>
       <p className="text-sm text-gray-500">
         The free model hosts may keep what they receive. Upload public or made-up invoices only,
-        never confidential ones.
+        never confidential ones. Only this browser can see your uploads, and they are deleted after
+        24 hours. Everyone shares one small quota, so uploads and questions are limited each day.
       </p>
       <label
         className={`block cursor-pointer rounded-lg border-2 border-dashed p-8 text-center text-sm ${

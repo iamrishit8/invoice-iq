@@ -29,6 +29,21 @@ For the chat tools, `run_tool` sets `app.visitor_id` for the length of one trans
 
 A visitor ID is a secret the browser holds, not an account. Clearing the browser's storage loses access to the uploads.
 
+## Limits and clean-up
+
+A day starts at 00:00 UTC. Only actions that are about to call a model are counted, so repeat uploads, samples and rejected files are free.
+
+| Limit a day | Uploads | Questions |
+|---|---|---|
+| One visitor ID | 3 | 5 |
+| One network address | 10 | 20 |
+
+The numbers are settings (`VISITOR_DAILY_UPLOADS` and the three like it). `usage_events` holds one row per use, apart from `invoices`, so deleting an upload does not give it back. A transaction-wide advisory lock makes the count and the insert one step, so requests arriving together cannot pass the limit. A use is not given back if the model then fails.
+
+The address comes from `CF-Connecting-IP`, which Render's Cloudflare edge sets; a request that brings its own is refused there ([Render's article](https://render.com/articles/host-pocketbase-on-render)). `X-Forwarded-For` is never read, because its first entry is whatever the caller sent. Only an HMAC of the address is stored (of the /64 for IPv6), and the rows are deleted after 48 hours.
+
+`DELETE /invoices/{id}` removes the visitor's own upload. All uploads with a visitor are deleted 24 hours after they were made, by a task that runs at startup and then hourly. Demo rows and rows from before visitors are not touched. A deleted invoice leaves its `llm_calls` rows, with `invoice_id` set to null.
+
 ## Demo invoices
 
 The five made-up PDFs in `data/samples/` were each extracted once by `evals/make_demo.py`, on the default model, and the results are committed in `backend/app/demo/`. The migrate step inserts the ones that are missing, with no model call. They are filed under the all-zero visitor ID, which the API refuses from a browser, and marked `is_demo`: everyone sees them and `PATCH` is refused with a 403.
@@ -44,6 +59,8 @@ backend/
     config.py        settings from environment variables
     access.py        access code check
     limits.py        daily request guard, body size limit
+    usage.py         daily limits per visitor and per address
+    cleanup.py       deletes uploads after 24 hours
     db.py            connection pool and call log
     migrate.py       applies new .sql files, recorded in schema_migrations
     seed.py          loads the demo invoices from demo/, called by migrate.py
@@ -242,7 +259,7 @@ The free models cost $0. A README that says only "$0" tells the reader little, s
 | Model writes harmful SQL | It can't write SQL. Arguments are typed and passed as parameters, and the database user is read-only |
 | Harmful content in an answer | Shown as plain text: no HTML, no remote images |
 | Harmful upload | Type, size and page limits. Files are processed in memory and not kept |
-| Strangers using up the quota | Access code, and a daily limit on uploads and chat (`DAILY_REQUEST_LIMIT`, 40) |
+| Strangers using up the quota | Access code, limits per visitor and address, and a daily limit for the whole app (`DAILY_REQUEST_LIMIT`, 40) |
 | Leaked secrets or invoices | `.env` and `data/downloads/` are ignored by git. Logs hold no invoice text |
 
 `tests/test_injection.py` checks what our code guarantees. `evals/injection_check.py` tries planted text on the real model, which a mocked test cannot.

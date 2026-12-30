@@ -29,7 +29,7 @@ def test_database() -> str:
 @pytest.fixture
 def settings(test_database: str) -> Iterator[Settings]:
     with psycopg.connect(test_database) as conn:
-        conn.execute("TRUNCATE invoices, line_items, llm_calls CASCADE")
+        conn.execute("TRUNCATE invoices, line_items, llm_calls, usage_events CASCADE")
     yield Settings(
         _env_file=None,
         database_url=test_database,

@@ -131,3 +131,9 @@ Each entry says what we chose, why, and what we gave up. Newest at the bottom. D
 
 **Why:** the first thing a visitor does should not depend on a busy free model or a used-up quota. Each sample was extracted once by the real model (all five matched the values they were drawn from), and the migrate step inserts the saved result. The demo rows are read-only because everyone shares them.
 **Gave up:** a live model call in the demo, and correcting the flagged sample. A visitor has to upload their own file to try either.
+
+### D-22: Daily limits per visitor and per address, and uploads kept for a day
+*Accepted, 31 Dec 2026*
+
+**Why:** everyone shares 50 requests a day. A visitor ID costs nothing to replace, so the address is limited too. Uploads are deleted after 24 hours because a public demo has no reason to hold strangers' files, and the free database is small.
+**Gave up:** fairness for people behind one address, who share its limit. A use is spent even when the model then fails, because refunds would let someone retry without end. Someone with many addresses can still use up the app's share, and `DAILY_REQUEST_LIMIT` is then the only guard.

@@ -29,6 +29,20 @@ class Settings(BaseSettings):
     # How many of the day's requests uploads and chat may use.
     daily_request_limit: int = 40
 
+    # What one browser, and one network address, may use in a day. Only actions that will call
+    # a model count, so the samples and repeat uploads are free.
+    visitor_daily_uploads: int = 3
+    visitor_daily_questions: int = 5
+    ip_daily_uploads: int = 10
+    ip_daily_questions: int = 20
+    # The header in which the host's proxy states the caller's address. Render's Cloudflare edge
+    # sets this one and refuses a request that arrives with its own. Never X-Forwarded-For,
+    # whose first entry is whatever the caller sent.
+    client_ip_header: str = "CF-Connecting-IP"
+    # The key for hashing addresses. Left empty, it is derived from the database URL, which holds
+    # a password and is set wherever the app runs.
+    ip_hash_secret: SecretStr = SecretStr("")
+
     @property
     def llm_models(self) -> list[str]:
         names = [self.llm_default_model, *self.llm_backup_models.split(",")]

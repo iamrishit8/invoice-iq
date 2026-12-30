@@ -1,3 +1,4 @@
+import asyncio
 import datetime as dt
 from contextlib import asynccontextmanager
 from functools import partial
@@ -10,9 +11,10 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, StreamingResponse
 from psycopg_pool import AsyncConnectionPool
 
-from app import calls, invoices
+from app import calls, invoices, usage
 from app.access import HEADER, VISITOR_HEADER, IdentifyCaller
 from app.chat import ChatRequest, run_chat
+from app.cleanup import delete_expired, delete_expired_hourly
 from app.config import Settings, get_settings
 from app.db import create_pool, record_call
 from app.ingest import MAX_BYTES, BadFile
@@ -28,6 +30,11 @@ def create_app(settings: Settings | None = None, llm: LLMClient | None = None) -
     """Tests pass their own settings and a fake LLM client."""
     config = settings or get_settings()
     access_code = config.access_code.get_secret_value()
+    ip_secret = config.ip_hash_secret.get_secret_value() or f"ip-hash:{config.database_url}"
+    daily_limits = {
+        "upload": (config.visitor_daily_uploads, config.ip_daily_uploads),
+        "question": (config.visitor_daily_questions, config.ip_daily_questions),
+    }
 
     @asynccontextmanager
     async def lifespan(app: FastAPI):
@@ -46,7 +53,13 @@ def create_app(settings: Settings | None = None, llm: LLMClient | None = None) -
                 partial(record_call, pool),
                 before_attempt=partial(check_daily_limit, pool, config.daily_request_limit),
             )
-            yield
+            # The free host sleeps, so waking up is when expired uploads are most overdue.
+            await delete_expired(pool)
+            cleaner = asyncio.create_task(delete_expired_hourly(pool))
+            try:
+                yield
+            finally:
+                cleaner.cancel()
 
     app = FastAPI(title="InvoiceIQ", lifespan=lifespan)
     # The last one added runs first. CORS has to wrap the access check, or the browser
@@ -56,7 +69,7 @@ def create_app(settings: Settings | None = None, llm: LLMClient | None = None) -
     app.add_middleware(
         CORSMiddleware,
         allow_origins=[config.frontend_origin],
-        allow_methods=["GET", "POST", "PATCH"],
+        allow_methods=["GET", "POST", "PATCH", "DELETE"],
         allow_headers=["Content-Type", HEADER, VISITOR_HEADER],
     )
 
@@ -86,6 +99,24 @@ def create_app(settings: Settings | None = None, llm: LLMClient | None = None) -
     Pool = Annotated[AsyncConnectionPool, Depends(get_pool)]
     Visitor = Annotated[UUID, Depends(get_visitor)]
 
+    async def use_allowance(request: Request, visitor: UUID, kind: usage.Kind) -> None:
+        """Call just before a model will be asked. Raises if there is nothing left."""
+        pool = request.app.state.pool
+        # If the whole app is out, the visitor should not be charged for being refused.
+        await check_daily_limit(pool, config.daily_request_limit)
+        address = request.headers.get(config.client_ip_header) or (
+            request.client.host if request.client else ""
+        )
+        visitor_limit, ip_limit = daily_limits[kind]
+        await usage.take(
+            pool,
+            kind,
+            visitor,
+            usage.hash_ip(address, ip_secret),
+            visitor_limit=visitor_limit,
+            ip_limit=ip_limit,
+        )
+
     @app.get("/calls")
     async def list_calls(
         request: Request,
@@ -98,6 +129,7 @@ def create_app(settings: Settings | None = None, llm: LLMClient | None = None) -
 
     @app.post("/chat")
     async def chat(body: ChatRequest, request: Request, visitor: Visitor) -> StreamingResponse:
+        await use_allowance(request, visitor, "question")
         events = run_chat(
             request.app.state.llm,
             request.app.state.readonly_pool,
@@ -115,7 +147,13 @@ def create_app(settings: Settings | None = None, llm: LLMClient | None = None) -
     ) -> invoices.InvoiceOut:
         # One byte over the limit is enough to know it is too large.
         data = await file.read(MAX_BYTES + 1)
-        invoice, created = await invoices.process_upload(pool, request.app.state.llm, data, visitor)
+        invoice, created = await invoices.process_upload(
+            pool,
+            request.app.state.llm,
+            data,
+            visitor,
+            before_model_call=partial(use_allowance, request, visitor, "upload"),
+        )
         if not created:
             response.status_code = 200
         return invoice
@@ -144,6 +182,11 @@ def create_app(settings: Settings | None = None, llm: LLMClient | None = None) -
         if invoice is None:
             raise HTTPException(404, "Invoice not found.")
         return invoice
+
+    @app.delete("/invoices/{invoice_id}", status_code=204)
+    async def delete_invoice(invoice_id: UUID, pool: Pool, visitor: Visitor) -> None:
+        if not await invoices.delete_invoice(pool, invoice_id, visitor):
+            raise HTTPException(404, "Invoice not found.")
 
     return app
 
