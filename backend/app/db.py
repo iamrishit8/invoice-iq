@@ -6,7 +6,15 @@ from psycopg_pool import AsyncConnectionPool
 
 
 def create_pool(database_url: str) -> AsyncConnectionPool:
-    return AsyncConnectionPool(database_url, min_size=1, max_size=5, open=False)
+    return AsyncConnectionPool(
+        database_url,
+        min_size=1,
+        max_size=5,
+        open=False,
+        # The hosted database sleeps when idle and drops its connections. Without this check the
+        # first request afterwards is handed a dead one and fails.
+        check=AsyncConnectionPool.check_connection,
+    )
 
 
 @dataclass
