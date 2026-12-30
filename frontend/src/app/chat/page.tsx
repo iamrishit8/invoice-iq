@@ -2,11 +2,12 @@
 
 import { useChat } from "@ai-sdk/react";
 import { DefaultChatTransport, getToolName, isToolUIPart, type UIMessage } from "ai";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { AskDrawing } from "@/components/step-drawings";
 import { Eyebrow, Marks, PageHead } from "@/components/ui";
 import { API_URL, apiFetch } from "@/lib/api";
+import { atBottom, scrollNeeded } from "@/lib/follow";
 import { SAVED_ANSWERS, savedMessages, type SavedAnswer, type SavedMetadata } from "@/lib/saved";
 
 // FastAPI runs the tool loop, so the SDK is only used to read the stream.
@@ -22,6 +23,26 @@ export default function ChatPage() {
   });
   const [input, setInput] = useState("");
   const busy = status === "submitted" || status === "streaming";
+
+  const end = useRef<HTMLDivElement>(null);
+  const form = useRef<HTMLFormElement>(null);
+  // Judged on each scroll, so it says where the reader was before new text made the page longer.
+  const follow = useRef(true);
+  // The input box is stuck to the bottom of the window and covers whatever is behind it.
+  const position = () =>
+    [end.current!.getBoundingClientRect().bottom, window.innerHeight - form.current!.offsetHeight] as const;
+
+  useEffect(() => {
+    const judge = () => {
+      follow.current = atBottom(...position());
+    };
+    window.addEventListener("scroll", judge, { passive: true });
+    return () => window.removeEventListener("scroll", judge);
+  }, []);
+
+  useEffect(() => {
+    if (follow.current && messages.length) window.scrollBy(0, scrollNeeded(...position()));
+  }, [messages, status, error]);
 
   function ask(text: string) {
     if (busy || !text.trim()) return;
@@ -86,9 +107,11 @@ export default function ChatPage() {
               </p>
             )}
             {error && <p className="error-box">{error.message}</p>}
+            <div ref={end} />
           </div>
 
           <form
+            ref={form}
             className="sticky bottom-0 flex gap-2 border-t border-line bg-ink px-5 py-4 sm:px-10"
             onSubmit={(event) => {
               event.preventDefault();
