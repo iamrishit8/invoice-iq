@@ -16,42 +16,52 @@ export function InvoiceView({ invoice }: { invoice: Invoice }) {
   ];
 
   return (
-    <section className="space-y-3">
-      <div className="flex items-center gap-3">
-        <h2 className="text-lg font-semibold">{invoice.vendor ?? "Unknown vendor"}</h2>
-        <StatusBadge status={invoice.status} />
+    <section className="border-b border-line">
+      <div className="band space-y-4 !pb-6">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+          <h2 className="text-3xl leading-tight font-semibold tracking-tight break-words sm:text-4xl">
+            {invoice.vendor ?? "Unknown vendor"}
+          </h2>
+          <StatusBadge status={invoice.status} />
+        </div>
+        <ReviewReasons reasons={invoice.review_reasons} />
       </div>
-      <ReviewReasons reasons={invoice.review_reasons} />
-      <dl className="grid grid-cols-2 gap-3 text-sm sm:grid-cols-4">
+      <dl className="grid grid-cols-2 gap-px border-y border-line bg-line sm:grid-cols-4">
         {fields.map(([label, value]) => (
-          <div key={label}>
-            <dt className="text-gray-500">{label}</dt>
-            <dd className="font-medium">{value}</dd>
+          <div key={label} className={`space-y-1.5 px-5 py-4 ${label === "Total" ? "bg-raised" : "bg-ink"} sm:px-10`}>
+            <dt className="label">{label}</dt>
+            <dd className={`break-words ${label === "Total" ? "text-xl font-semibold text-coral" : "font-medium"}`}>
+              {value}
+            </dd>
           </div>
         ))}
       </dl>
-      <div className="overflow-x-auto">
-        <table className="w-full text-sm">
-          <thead>
-            <tr className="border-b border-gray-500/40 text-left text-gray-500">
-              <th className="py-1 pr-3 font-normal">Description</th>
-              <th className="py-1 pr-3 text-right font-normal">Quantity</th>
-              <th className="py-1 pr-3 text-right font-normal">Unit price</th>
-              <th className="py-1 text-right font-normal">Amount</th>
+      <table className="stack-table">
+        <thead>
+          <tr>
+            <th>Description</th>
+            <th className="!text-right">Quantity</th>
+            <th className="!text-right">Unit price</th>
+            <th className="!text-right">Amount</th>
+          </tr>
+        </thead>
+        <tbody>
+          {invoice.line_items.map((item, index) => (
+            <tr key={index}>
+              <td>{item.description ?? EMPTY}</td>
+              <td data-label="Quantity" className="md:text-right">
+                {formatNumber(item.quantity)}
+              </td>
+              <td data-label="Unit price" className="md:text-right">
+                {formatNumber(item.unit_price)}
+              </td>
+              <td data-label="Amount" className="md:text-right">
+                {money(item.amount)}
+              </td>
             </tr>
-          </thead>
-          <tbody>
-            {invoice.line_items.map((item, index) => (
-              <tr key={index} className="border-b border-gray-500/20">
-                <td className="py-1 pr-3">{item.description ?? EMPTY}</td>
-                <td className="py-1 pr-3 text-right">{formatNumber(item.quantity)}</td>
-                <td className="py-1 pr-3 text-right">{formatNumber(item.unit_price)}</td>
-                <td className="py-1 text-right">{money(item.amount)}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+          ))}
+        </tbody>
+      </table>
     </section>
   );
 }

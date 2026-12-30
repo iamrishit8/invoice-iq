@@ -4,6 +4,8 @@ import { useChat } from "@ai-sdk/react";
 import { DefaultChatTransport, getToolName, isToolUIPart, type UIMessage } from "ai";
 import { useState } from "react";
 
+import { AskDrawing } from "@/components/step-drawings";
+import { Eyebrow, Marks, PageHead } from "@/components/ui";
 import { API_URL, apiFetch } from "@/lib/api";
 import { SAVED_ANSWERS, savedMessages, type SavedAnswer, type SavedMetadata } from "@/lib/saved";
 
@@ -34,61 +36,86 @@ export default function ChatPage() {
   }
 
   return (
-    <div className="band space-y-4">
-      <h1 className="text-2xl font-semibold">Ask about your invoices</h1>
-      <div className="space-y-2">
-        <p className="text-sm text-gray-500">
-          Suggested questions about the sample invoices. Their answers are saved, so they use no
-          quota.
+    <>
+      <PageHead eyebrow="Chat" title="Ask your invoices." accent="See what ran.">
+        <p>
+          The model picks one of three fixed, read-only queries. The answer streams back with the query and its result,
+          so you can check the figures.
         </p>
-        <div className="flex flex-wrap gap-2">
-          {SAVED_ANSWERS.map((answer) => (
-            <button
-              key={answer.question}
-              className="btn-quiet"
-              disabled={busy}
-              onClick={() => replay(answer)}
-            >
-              {answer.question}
-            </button>
-          ))}
+      </PageHead>
+
+      <div className="relative grid grow lg:grid-cols-[1fr_2fr]">
+        <Marks />
+        <aside className="border-line max-lg:border-b lg:border-r">
+          <div className="band space-y-3 !py-6">
+            <Eyebrow>Suggested</Eyebrow>
+            <p className="text-sm text-muted">
+              Questions about the sample invoices. Their answers are saved, so they use no quota.
+            </p>
+          </div>
+          <ul>
+            {SAVED_ANSWERS.map((answer) => (
+              <li key={answer.question} className="border-t border-line last:border-b">
+                <button
+                  className="flex w-full cursor-pointer items-center justify-between gap-4 px-5 py-3 text-left text-sm font-semibold -outline-offset-2 hover:bg-raised hover:text-coral disabled:cursor-default disabled:opacity-40 sm:px-10"
+                  disabled={busy}
+                  onClick={() => replay(answer)}
+                >
+                  {answer.question} <span aria-hidden>›</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </aside>
+
+        <div className="flex min-h-[28rem] min-w-0 flex-col">
+          <div className="band grow space-y-6" aria-live="polite">
+            {messages.length === 0 && !error && (
+              <div className="flex h-full flex-col items-center justify-center gap-4 text-center">
+                <AskDrawing />
+                <p className="label">Pick a question or type your own</p>
+              </div>
+            )}
+            {messages.map((message) => (
+              <Message key={message.id} message={message} />
+            ))}
+            {status === "submitted" && (
+              <p className="label flex items-center gap-3">
+                <span aria-hidden className="size-1.5 bg-coral motion-safe:animate-pulse" />
+                Thinking…
+              </p>
+            )}
+            {error && <p className="error-box">{error.message}</p>}
+          </div>
+
+          <form
+            className="sticky bottom-0 flex gap-2 border-t border-line bg-ink px-5 py-4 sm:px-10"
+            onSubmit={(event) => {
+              event.preventDefault();
+              ask(input);
+            }}
+          >
+            <input
+              className="field"
+              aria-label="Your question"
+              placeholder="Ask a question"
+              maxLength={2000}
+              value={input}
+              onChange={(event) => setInput(event.target.value)}
+            />
+            {busy ? (
+              <button type="button" className="btn-quiet" onClick={() => stop()}>
+                Stop
+              </button>
+            ) : (
+              <button className="btn" disabled={!input.trim()}>
+                Send <span aria-hidden>›</span>
+              </button>
+            )}
+          </form>
         </div>
       </div>
-
-      <div className="space-y-4" aria-live="polite">
-        {messages.map((message) => (
-          <Message key={message.id} message={message} />
-        ))}
-        {status === "submitted" && <p className="text-sm text-gray-500">Thinking…</p>}
-        {error && <p className="error-box">{error.message}</p>}
-      </div>
-
-      <form
-        className="flex gap-2"
-        onSubmit={(event) => {
-          event.preventDefault();
-          ask(input);
-        }}
-      >
-        <input
-          className="field"
-          aria-label="Your question"
-          placeholder="Ask a question"
-          maxLength={2000}
-          value={input}
-          onChange={(event) => setInput(event.target.value)}
-        />
-        {busy ? (
-          <button type="button" className="btn-quiet" onClick={() => stop()}>
-            Stop
-          </button>
-        ) : (
-          <button className="btn" disabled={!input.trim()}>
-            Send
-          </button>
-        )}
-      </form>
-    </div>
+    </>
   );
 }
 
@@ -97,9 +124,16 @@ function Message({ message }: { message: UIMessage }) {
   const saved = (message.metadata as SavedMetadata | undefined)?.savedOn;
 
   return (
-    <div className={mine ? "ml-auto w-fit max-w-[85%] rounded-lg bg-blue-500/15 px-3 py-2" : ""}>
+    <div
+      className={
+        mine
+          ? "ml-auto w-fit max-w-[85%] border border-coral/50 bg-coral/10 px-4 py-2.5 text-sm font-semibold"
+          : "min-w-0 space-y-3"
+      }
+    >
+      {!mine && <Eyebrow>InvoiceIQ</Eyebrow>}
       {saved && (
-        <p className="mb-1 text-xs font-semibold text-gray-500">
+        <p className="border-l-2 border-coral pl-3 text-xs font-semibold text-muted">
           Saved answer, recorded on {saved} over the sample invoices only. No model was asked.
         </p>
       )}
@@ -107,7 +141,7 @@ function Message({ message }: { message: UIMessage }) {
         if (part.type === "text") {
           // Plain text on purpose: no HTML or Markdown from a model that has read invoices.
           return (
-            <p key={index} className="whitespace-pre-wrap">
+            <p key={index} className="leading-relaxed break-words whitespace-pre-wrap">
               {part.text}
             </p>
           );
@@ -115,11 +149,11 @@ function Message({ message }: { message: UIMessage }) {
         if (isToolUIPart(part)) {
           const running = part.state !== "output-available";
           return (
-            <details key={index} className="mb-2 rounded-md border border-gray-500/40 text-xs">
-              <summary className="cursor-pointer px-2 py-1">
-                {running ? "Running" : "Ran"} <code>{getToolName(part)}</code>
+            <details key={index} className="border border-line bg-panel text-xs">
+              <summary className="cursor-pointer px-3 py-2 -outline-offset-2 hover:text-coral">
+                {running ? "Running" : "Ran"} <code className="font-mono text-coral">{getToolName(part)}</code>
               </summary>
-              <pre className="max-h-64 overflow-auto border-t border-gray-500/40 p-2">
+              <pre className="max-h-64 overflow-auto border-t border-line p-3 font-mono text-[0.6875rem] leading-relaxed text-muted">
                 {JSON.stringify({ arguments: part.input, result: part.output }, null, 2)}
               </pre>
             </details>

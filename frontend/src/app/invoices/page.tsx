@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 
 import { StatusBadge } from "@/components/status";
+import { Loading, PageHead } from "@/components/ui";
 import { api } from "@/lib/api";
 import { describeReason, EMPTY, formatMoney } from "@/lib/format";
 import type { InvoiceSummary, Status } from "@/lib/types";
@@ -34,66 +35,84 @@ export default function InvoicesPage() {
   }, [status]);
 
   return (
-    <div className="band space-y-4">
-      <h1 className="text-2xl font-semibold">Invoices</h1>
-      <div className="flex gap-2">
-        {FILTERS.map(([value, label]) => (
-          <button
-            key={value}
-            className={value === status ? "btn" : "btn-quiet"}
-            aria-pressed={value === status}
-            onClick={() => setStatus(value)}
-          >
-            {label}
-          </button>
-        ))}
+    <>
+      <PageHead eyebrow="Invoices" title="Every bill," accent="in one place.">
+        <p>
+          Your uploads and the made-up samples everyone shares. A bill that fails a check is marked for review until a
+          person has looked at it.
+        </p>
+      </PageHead>
+      <div className="flex flex-wrap items-stretch justify-between border-b border-line">
+        <div role="group" aria-label="Filter by status" className="flex">
+          {FILTERS.map(([value, label]) => (
+            <button
+              key={value}
+              className={`cursor-pointer border-r border-line px-4 py-3 text-sm font-semibold -outline-offset-2 sm:px-7 ${
+                value === status ? "bg-paper text-ink" : "text-muted hover:bg-raised hover:text-paper"
+              }`}
+              aria-pressed={value === status}
+              onClick={() => setStatus(value)}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+        <Link href="/upload" className="label flex items-center gap-3 px-5 py-3 hover:text-coral max-sm:hidden sm:px-10">
+          Add one <span aria-hidden>›</span>
+        </Link>
       </div>
-      {error && <p className="error-box">{error}</p>}
-      {!rows && !error && <p className="text-sm">Loading…</p>}
-      {rows?.length === 0 && <p className="text-sm">No invoices here.</p>}
+      {error && (
+        <div className="band">
+          <p role="alert" className="error-box">
+            {error}
+          </p>
+        </div>
+      )}
+      {!rows && !error && <Loading />}
+      {rows?.length === 0 && <p className="band text-sm text-muted">No invoices here.</p>}
       {rows && rows.length > 0 && (
-        <div className="overflow-x-auto">
-          <table className="w-full text-sm">
-            <thead>
-              <tr className="border-b border-gray-500/40 text-left text-gray-500">
-                <th className="py-1 pr-3 font-normal">Vendor</th>
-                <th className="py-1 pr-3 font-normal">Number</th>
-                <th className="py-1 pr-3 font-normal">Date</th>
-                <th className="py-1 pr-3 text-right font-normal">Total</th>
-                <th className="py-1 font-normal">Status</th>
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((row) => (
-                <tr key={row.id} className="border-b border-gray-500/20 align-top">
-                  <td className="py-1.5 pr-3">
-                    <Link href={`/invoices/${row.id}`} className="underline">
-                      {row.vendor ?? "Unknown vendor"}
-                    </Link>
-                    {row.is_demo && <span className="ml-2 text-xs text-gray-500">Sample</span>}
-                  </td>
-                  <td className="py-1.5 pr-3">{row.invoice_number ?? EMPTY}</td>
-                  <td className="py-1.5 pr-3 whitespace-nowrap">{row.invoice_date ?? EMPTY}</td>
-                  <td className="py-1.5 pr-3 text-right whitespace-nowrap">
-                    {formatMoney(row.total, row.currency)}
-                  </td>
-                  <td className="py-1.5">
+        <table className="stack-table">
+          <thead>
+            <tr>
+              <th>Vendor</th>
+              <th>Number</th>
+              <th>Date</th>
+              <th className="!text-right">Total</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((row) => (
+              <tr key={row.id}>
+                <td>
+                  <Link href={`/invoices/${row.id}`} className="font-semibold underline-offset-4 hover:text-coral hover:underline">
+                    {row.vendor ?? "Unknown vendor"}
+                  </Link>
+                  {row.is_demo && <span className="label ml-3 border border-line px-1.5 py-0.5">Sample</span>}
+                </td>
+                <td data-label="Number">{row.invoice_number ?? EMPTY}</td>
+                <td data-label="Date" className="whitespace-nowrap">
+                  {row.invoice_date ?? EMPTY}
+                </td>
+                <td data-label="Total" className="font-semibold whitespace-nowrap md:text-right">
+                  {formatMoney(row.total, row.currency)}
+                </td>
+                <td data-label="Status">
+                  <div className="space-y-1.5">
                     <StatusBadge status={row.status} />
                     {row.review_reasons.length > 0 && (
-                      <div className="text-xs text-gray-500">
+                      <div className="text-xs text-muted md:max-w-56">
                         {row.review_reasons.map(describeReason).join(". ")}
                       </div>
                     )}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+                  </div>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
       )}
-      {rows?.length === LIMIT && (
-        <p className="text-sm text-gray-500">Only the newest {LIMIT} are shown.</p>
-      )}
-    </div>
+      {rows?.length === LIMIT && <p className="band label">Only the newest {LIMIT} are shown.</p>}
+    </>
   );
 }

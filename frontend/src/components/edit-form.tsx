@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 
+import { Eyebrow } from "@/components/ui";
 import { api } from "@/lib/api";
 import { changes, type Draft, EMPTY_ITEM, FIELDS, ITEM_FIELDS, toDraft } from "@/lib/edit";
 import type { Invoice } from "@/lib/types";
@@ -40,14 +41,17 @@ export function EditForm({
   }
 
   return (
-    <form onSubmit={save} className="space-y-4 rounded-lg border border-gray-500/40 p-4">
-      <h2 className="font-semibold">Correct this invoice</h2>
+    <form onSubmit={save} className="band space-y-6 border-b border-line bg-panel">
+      <div className="space-y-3">
+        <Eyebrow>Review</Eyebrow>
+        <h2 className="text-2xl font-semibold tracking-tight">Correct this invoice</h2>
+      </div>
       <div className="grid gap-3 sm:grid-cols-4">
         {FIELDS.map(([name, label, kind]) => (
-          <label key={name} className="text-sm">
+          <label key={name} className="label">
             {label}
             <input
-              className="field mt-1"
+              className="field mt-2 font-sans tracking-normal text-paper normal-case"
               type={kind === "date" ? "date" : "text"}
               inputMode={kind === "decimal" ? "decimal" : undefined}
               value={draft.fields[name]}
@@ -59,14 +63,14 @@ export function EditForm({
         ))}
       </div>
 
-      <fieldset className="space-y-2">
-        <legend className="mb-1 text-sm font-medium">Line items</legend>
+      <fieldset className="space-y-3">
+        <legend className="label mb-3">Line items</legend>
         {draft.items.map((item, index) => (
-          <div key={index} className="grid grid-cols-[3fr_1fr_1fr_1fr_auto] gap-2">
+          <div key={index} className="grid grid-cols-[1fr_1fr_1fr_auto] gap-2 max-sm:border-b max-sm:border-line max-sm:pb-3 sm:grid-cols-[3fr_1fr_1fr_1fr_auto]">
             {ITEM_FIELDS.map(([name, label]) => (
               <input
                 key={name}
-                className="field"
+                className={name === "description" ? "field max-sm:col-span-4" : "field"}
                 aria-label={`${label}, line ${index + 1}`}
                 placeholder={label}
                 value={item[name]}
@@ -92,7 +96,11 @@ export function EditForm({
         </button>
       </fieldset>
 
-      {error && <p className="error-box">{error}</p>}
+      {error && (
+        <p role="alert" className="error-box">
+          {error}
+        </p>
+      )}
       <button className="btn" disabled={busy}>
         {busy ? "Saving…" : "Save and mark reviewed"}
       </button>

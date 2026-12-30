@@ -179,7 +179,7 @@ Field meanings:
 | `/chat` | `useChat` reading the stream from `POST /chat`, showing each tool's arguments and result. Answers are plain text. Suggested questions replay saved answers |
 | `/calls` | The last 100 rows of `llm_calls` and the free requests left today |
 
-The look is dark only: design tokens in `app/globals.css`, fonts served from the app itself by `next/font`, and drawings made as inline SVG from one isometric projection (`lib/iso.ts`). Their animations are CSS and do not run when the system asks for reduced motion.
+The look is dark only: design tokens in `app/globals.css`, fonts served from the app itself by `next/font`, and drawings made as inline SVG from one isometric projection (`lib/iso.ts`). Their animations are CSS and do not run when the system asks for reduced motion. On a narrow screen each table row becomes a labelled block (`stack-table`).
 
 Every page pings `/health` once on load. If that takes over 3 seconds, a banner says the server is waking up.
 

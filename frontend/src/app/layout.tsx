@@ -23,7 +23,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <WakingUp />
         <Nav />
         <div className="frame flex grow flex-col">
-          <main className="grow">{children}</main>
+          <main className="flex grow flex-col">{children}</main>
           <footer className="band flex flex-col gap-4 border-t border-line text-sm text-muted sm:flex-row sm:items-start sm:justify-between">
             <p className="label">InvoiceIQ / a portfolio project</p>
             <div className="flex flex-wrap items-center gap-x-6 gap-y-3">

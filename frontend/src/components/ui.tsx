@@ -16,6 +16,15 @@ export function Eyebrow({ children }: { children: React.ReactNode }) {
   );
 }
 
+export function Loading() {
+  return (
+    <p role="status" className="band label flex items-center gap-3">
+      <span aria-hidden className="size-1.5 bg-coral motion-safe:animate-pulse" />
+      Loading…
+    </p>
+  );
+}
+
 /** The top band of an app page: label, two-tone headline and an optional note or action. */
 export function PageHead({
   eyebrow,
