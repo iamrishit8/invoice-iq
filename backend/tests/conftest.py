@@ -1,4 +1,5 @@
 from collections.abc import Iterator
+from uuid import UUID
 
 import psycopg
 import pytest
@@ -11,6 +12,9 @@ SERVER = "postgresql://invoiceiq:invoiceiq@localhost:5432"
 TEST_DATABASE = f"{SERVER}/invoiceiq_test"
 TEST_READER = "postgresql://invoiceiq_reader:invoiceiq_reader@localhost:5432/invoiceiq_test"
 ACCESS_CODE = "test-code"
+VISITOR = UUID("11111111-1111-4111-8111-111111111111")
+OTHER_VISITOR = UUID("22222222-2222-4222-8222-222222222222")
+HEADERS = {"X-Access-Code": ACCESS_CODE, "X-Visitor-Id": str(VISITOR)}
 
 
 @pytest.fixture(scope="session")

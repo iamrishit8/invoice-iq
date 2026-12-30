@@ -5,6 +5,7 @@ import json
 from app.chat import GAVE_UP, ChatRequest, ToolFinished, ToolStarted, run_chat
 from app.db import CallRecord, create_pool
 from app.llm import LLMError, ModelInfo, TextDelta
+from tests.conftest import VISITOR
 from tests.fakes import FakeAPI, Stream, client, http_error
 from tests.test_tools import seed
 
@@ -20,7 +21,7 @@ def ask(settings, api: FakeAPI, records: list[CallRecord], events: list | None =
         llm = client(api, records, first=ModelInfo(), second=ModelInfo())
         async with create_pool(settings.database_readonly_url) as pool:
             history = [{"role": "user", "content": QUESTION}]
-            async for event in run_chat(llm, pool, history, TODAY):
+            async for event in run_chat(llm, pool, history, TODAY, VISITOR):
                 events.append(event)
 
     asyncio.run(run())

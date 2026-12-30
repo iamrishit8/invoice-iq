@@ -8,6 +8,7 @@ from collections.abc import AsyncIterator, Awaitable, Callable
 from dataclasses import dataclass, field
 from decimal import Decimal
 from typing import Any
+from uuid import UUID
 
 import anyio
 import httpx
@@ -165,6 +166,7 @@ class LLMClient:
         has_images: bool = False,
         max_attempts: int = 3,
         models: list[str] | None = None,
+        visitor_id: UUID | None = None,
     ) -> LLMResult:
         """Returns the first reply that `parse` accepts, moving to the next model on failure.
 
@@ -191,6 +193,7 @@ class LLMClient:
                 prompt_version=prompt_version,
                 status="ok",
                 latency_ms=0,
+                visitor_id=visitor_id,
             )
             started = time.monotonic()
             wait: float | None = None
@@ -228,6 +231,7 @@ class LLMClient:
         tools: list[dict],
         tool_choice: str = "auto",
         max_attempts: int = 3,
+        visitor_id: UUID | None = None,
     ) -> AsyncIterator[TextDelta | Turn]:
         """Like complete(), but yields the answer's text as it arrives, then one Turn.
 
@@ -253,6 +257,7 @@ class LLMClient:
                 prompt_version=prompt_version,
                 status="cancelled",  # stays if the listener goes away before the end
                 latency_ms=0,
+                visitor_id=visitor_id,
             )
             started = time.monotonic()
             wait: float | None = None

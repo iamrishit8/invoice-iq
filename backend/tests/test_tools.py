@@ -5,6 +5,7 @@ import pytest
 
 from app.db import create_pool
 from app.tools import run_tool
+from tests.conftest import VISITOR
 
 INVOICES = [
     ("a", "Acme Traders", "2026-11-03", "1180.00", "ok"),
@@ -20,15 +21,15 @@ def seed(database_url: str) -> None:
         for key, vendor, date, total, status in INVOICES:
             conn.execute(
                 "INSERT INTO invoices (file_sha256, vendor, invoice_date, currency, total, status, "
-                "source_kind) VALUES (%s, %s, %s, 'INR', %s, %s, 'image')",
-                (key * 64, vendor, date, total, status),
+                "source_kind, visitor_id) VALUES (%s, %s, %s, 'INR', %s, %s, 'image', %s)",
+                (key * 64, vendor, date, total, status, VISITOR),
             )
 
 
-def call(settings, name: str, arguments) -> dict:
+def call(settings, name: str, arguments, visitor=VISITOR) -> dict:
     async def run() -> dict:
         async with create_pool(settings.database_readonly_url) as pool:
-            return await run_tool(pool, name, arguments)
+            return await run_tool(pool, name, arguments, visitor)
 
     return asyncio.run(run())
 

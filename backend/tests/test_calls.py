@@ -6,7 +6,7 @@ from app.config import Settings
 from app.db import CallRecord, create_pool, record_call
 from app.llm import ModelInfo
 from app.main import create_app
-from tests.conftest import ACCESS_CODE
+from tests.conftest import HEADERS, VISITOR
 from tests.fakes import FakeAPI, client, http_error
 
 QUOTA = {"used": 8, "limit": 50, "remaining": 42}
@@ -14,14 +14,16 @@ QUOTA = {"used": 8, "limit": 50, "remaining": 42}
 
 def get_calls(settings: Settings, api: FakeAPI, query: str = "") -> dict:
     app = create_app(settings, client(api, [], fake=ModelInfo()))
-    with TestClient(app, headers={"X-Access-Code": ACCESS_CODE}) as http:
+    with TestClient(app, headers=HEADERS) as http:
         return http.get(f"/calls{query}").json()
 
 
 async def log_attempts(settings: Settings, *statuses: str) -> None:
     async with create_pool(settings.database_url) as pool:
         for status in statuses:
-            call = CallRecord("extract", "fake:free", "extract-2", status, latency_ms=1200)
+            call = CallRecord(
+                "extract", "fake:free", "extract-2", status, latency_ms=1200, visitor_id=VISITOR
+            )
             await record_call(pool, call)
 
 

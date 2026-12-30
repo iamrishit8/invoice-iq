@@ -2,6 +2,7 @@
 
 import datetime as dt
 from decimal import Decimal
+from uuid import UUID
 
 from psycopg.rows import dict_row
 from psycopg_pool import AsyncConnectionPool
@@ -37,8 +38,12 @@ class CallLog(BaseModel):
     quota: Quota | None  # None when OpenRouter could not be asked
 
 
-async def list_calls(pool: AsyncConnectionPool, limit: int) -> list[Call]:
+async def list_calls(pool: AsyncConnectionPool, limit: int, visitor_id: UUID) -> list[Call]:
+    """This visitor's calls only."""
     async with pool.connection() as conn:
         cursor = conn.cursor(row_factory=dict_row)
-        await cursor.execute("SELECT * FROM llm_calls ORDER BY id DESC LIMIT %s", (limit,))
+        await cursor.execute(
+            "SELECT * FROM llm_calls WHERE visitor_id = %s ORDER BY id DESC LIMIT %s",
+            (visitor_id, limit),
+        )
         return [Call.model_validate(row) for row in await cursor.fetchall()]

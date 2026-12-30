@@ -1,5 +1,6 @@
 from dataclasses import asdict, dataclass
 from decimal import Decimal
+from uuid import UUID
 
 from psycopg_pool import AsyncConnectionPool
 
@@ -23,6 +24,7 @@ class CallRecord:
     cost_usd: Decimal | None = None
     list_price_usd: Decimal | None = None
     error: str | None = None
+    visitor_id: UUID | None = None
 
 
 async def record_call(pool: AsyncConnectionPool, call: CallRecord) -> int:

@@ -5,6 +5,7 @@ import json
 from collections.abc import AsyncIterator
 from dataclasses import dataclass
 from typing import Any, Literal
+from uuid import UUID
 
 from psycopg_pool import AsyncConnectionPool
 from pydantic import BaseModel, Field, model_validator
@@ -93,6 +94,7 @@ async def run_chat(
     pool: AsyncConnectionPool,
     history: list[dict],
     today: dt.date,
+    visitor_id: UUID | None,
 ) -> AsyncIterator[ChatEvent]:
     """`history` ends with the user's question. `pool` must be the read-only one."""
     # The date changes, so it goes last: the text before it can be cached by the provider.
@@ -110,6 +112,7 @@ async def run_chat(
             # The last request has to be an answer: there would be no call left to read a tool.
             tool_choice="none" if used == MAX_CALLS - 1 else "auto",
             max_attempts=MAX_CALLS - used,
+            visitor_id=visitor_id,
         ):
             if isinstance(event, TextDelta):
                 yield event
@@ -142,7 +145,7 @@ async def run_chat(
             except ValueError:
                 arguments = None  # run_tool rejects it and tells the model
             yield ToolStarted(call_id, name, arguments)
-            output = await run_tool(pool, name, arguments)
+            output = await run_tool(pool, name, arguments, visitor_id)
             yield ToolFinished(call_id, output)
             messages.append(
                 {"role": "tool", "tool_call_id": call_id, "content": json.dumps(output)}

@@ -10,13 +10,13 @@ from dataclasses import dataclass
 from typing import Any, Literal
 from uuid import UUID
 
-from psycopg import sql
+from psycopg import AsyncConnection, sql
 from psycopg.rows import dict_row
 from psycopg_pool import AsyncConnectionPool
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, field_validator, model_validator
 from pydantic_core import to_jsonable_python
 
-from app.invoices import get_invoice
+from app.invoices import VISIBLE, read_invoice
 
 MAX_ROWS = 20  # the queries say LIMIT 21: one extra row shows there were more
 
@@ -72,9 +72,11 @@ class GetInvoice(ToolArguments):
 
 
 # position() rather than LIKE, so that "%" or "_" in a vendor name is an ordinary character.
+# Every query below starts from this, so none can count another visitor's invoices.
 VENDOR_MATCHES = sql.SQL(
-    "(%(vendor)s::text IS NULL OR position(lower(%(vendor)s::text) IN lower(vendor)) > 0)"
-)
+    "{visible} AND (%(vendor)s::text IS NULL "
+    "OR position(lower(%(vendor)s::text) IN lower(vendor)) > 0)"
+).format(visible=VISIBLE)
 MATCHES = sql.SQL(
     "{vendor} AND (%(date_from)s::date IS NULL OR invoice_date >= %(date_from)s) "
     "AND (%(date_to)s::date IS NULL OR invoice_date <= %(date_to)s)"
@@ -128,45 +130,44 @@ LIMIT %(limit)s
 """)
 
 
-async def _query(pool: AsyncConnectionPool, query: sql.Composed, params: dict) -> list[dict]:
-    async with pool.connection() as conn:
-        cursor = conn.cursor(row_factory=dict_row)
-        await cursor.execute(query, params)
-        return await cursor.fetchall()
+async def _query(conn: AsyncConnection, query: sql.Composed, params: dict) -> list[dict]:
+    cursor = conn.cursor(row_factory=dict_row)
+    await cursor.execute(query, params)
+    return await cursor.fetchall()
 
 
-async def _matched_vendors(pool: AsyncConnectionPool, params: dict) -> dict:
+async def _matched_vendors(conn: AsyncConnection, params: dict) -> dict:
     """So the answer can say which "Acme" it counted."""
-    rows = await _query(pool, VENDORS, params)
+    rows = await _query(conn, VENDORS, params)
     return {
         "matched_vendors": [row["vendor"] for row in rows[:MAX_ROWS]],
         "more_vendors": len(rows) > MAX_ROWS,
     }
 
 
-async def sum_spend(pool: AsyncConnectionPool, args: SumSpend) -> dict:
-    params = args.model_dump()
-    result: dict[str, Any] = {"totals": await _query(pool, TOTALS, params)}
+async def sum_spend(conn: AsyncConnection, args: SumSpend, visitor_id: UUID | None) -> dict:
+    params = args.model_dump() | {"visitor_id": visitor_id}
+    result: dict[str, Any] = {"totals": await _query(conn, TOTALS, params)}
     if args.group_by:
-        groups = await _query(pool, GROUPS, params)
+        groups = await _query(conn, GROUPS, params)
         result["groups"] = groups[:MAX_ROWS]
         result["more_groups"] = len(groups) > MAX_ROWS
     if args.date_from or args.date_to:
-        result["undated_invoices_not_counted"] = (await _query(pool, UNDATED, params))[0]["count"]
-    return result | await _matched_vendors(pool, params)
+        result["undated_invoices_not_counted"] = (await _query(conn, UNDATED, params))[0]["count"]
+    return result | await _matched_vendors(conn, params)
 
 
-async def list_invoices(pool: AsyncConnectionPool, args: ListInvoices) -> dict:
-    params = args.model_dump()
-    rows = await _query(pool, ROWS, params)
+async def list_invoices(conn: AsyncConnection, args: ListInvoices, visitor_id: UUID | None) -> dict:
+    params = args.model_dump() | {"visitor_id": visitor_id}
+    rows = await _query(conn, ROWS, params)
     matching = rows[0]["total_matching"] if rows else 0
     for row in rows:
         del row["total_matching"]
-    return {"invoices": rows, "total_matching": matching} | await _matched_vendors(pool, params)
+    return {"invoices": rows, "total_matching": matching} | await _matched_vendors(conn, params)
 
 
-async def get_one_invoice(pool: AsyncConnectionPool, args: GetInvoice) -> dict:
-    invoice = await get_invoice(pool, args.invoice_id)
+async def get_one_invoice(conn: AsyncConnection, args: GetInvoice, visitor_id: UUID | None) -> dict:
+    invoice = await read_invoice(conn, args.invoice_id, visitor_id)
     if invoice is None:
         return {"error": "There is no invoice with that id."}
     result = invoice.model_dump()
@@ -179,7 +180,7 @@ async def get_one_invoice(pool: AsyncConnectionPool, args: GetInvoice) -> dict:
 class Tool:
     description: str
     arguments: type[ToolArguments]
-    run: Callable[[AsyncConnectionPool, Any], Awaitable[dict]]
+    run: Callable[[AsyncConnection, Any, UUID | None], Awaitable[dict]]
 
 
 TOOLS = {
@@ -217,10 +218,12 @@ def tool_definitions() -> list[dict]:
     ]
 
 
-async def run_tool(pool: AsyncConnectionPool, name: str, arguments: Any) -> dict:
+async def run_tool(
+    pool: AsyncConnectionPool, name: str, arguments: Any, visitor_id: UUID | None
+) -> dict:
     """Checks the arguments, then runs the tool. A bad request is answered, not raised.
 
-    `pool` must be the read-only one.
+    `pool` must be the read-only one. `visitor_id` comes from the request, never from the model.
     """
     tool = TOOLS.get(name)
     if tool is None:
@@ -232,4 +235,11 @@ async def run_tool(pool: AsyncConnectionPool, name: str, arguments: Any) -> dict
             f"{'.'.join(map(str, e['loc'])) or 'arguments'}: {e['msg']}" for e in error.errors()
         ]
         return {"error": "Invalid arguments. " + "; ".join(problems)[:300]}
-    return _shortened(to_jsonable_python(await tool.run(pool, args)))
+    async with pool.connection() as conn, conn.transaction():
+        # Row-level security reads this. It lasts for this transaction only, so the next
+        # request to use the pooled connection does not inherit it.
+        await conn.execute(
+            "SELECT set_config('app.visitor_id', %s, true)", (str(visitor_id or ""),)
+        )
+        result = await tool.run(conn, args, visitor_id)
+    return _shortened(to_jsonable_python(result))

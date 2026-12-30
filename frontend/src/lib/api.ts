@@ -1,7 +1,8 @@
-/** Every call to FastAPI goes through here, so the access code and errors are handled once. */
+/** Every call to FastAPI goes through here, so headers and errors are handled once. */
 
 import { accessCode } from "./access-code";
 import { errorMessage } from "./errors";
+import { visitorId } from "./visitor";
 
 export const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
 export const ACCESS_HEADER = "X-Access-Code";
@@ -9,6 +10,7 @@ export const ACCESS_HEADER = "X-Access-Code";
 export async function apiFetch(url: string, init: RequestInit = {}): Promise<Response> {
   const headers = new Headers(init.headers);
   if (!headers.has(ACCESS_HEADER)) headers.set(ACCESS_HEADER, accessCode.get() ?? "");
+  headers.set("X-Visitor-Id", visitorId(window.localStorage));
 
   let response: Response;
   try {

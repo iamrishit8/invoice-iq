@@ -15,6 +15,20 @@ flowchart LR
 
 FastAPI owns all logic, the database and the OpenRouter key. The frontend only displays things. The browser calls FastAPI directly, sending an access code in the `X-Access-Code` header, and CORS allows only the frontend's address (`FRONTEND_ORIGIN`). Every path except `/health` needs the code, and the server does not start without `ACCESS_CODE` set. The frontend keeps the code in the browser's local storage.
 
+## Who sees what
+
+The browser makes a random UUID once (`crypto.randomUUID`), keeps it in local storage and sends it as `X-Visitor-Id`. Every request except `/health` needs one. An upload is saved with that ID, and a visitor sees their own rows and the demo rows (`is_demo`), nothing else. A row with no visitor that is not a demo (saved before visitors existed) is hidden from everyone and never deleted.
+
+| Path to a row | How it is filtered |
+|---|---|
+| List, get, correct, duplicate check, file-hash lookup | `VISIBLE` in `invoices.py`, part of the query. Another visitor's invoice is a 404 |
+| Chat tools | The same condition in every query, and row-level security for `invoiceiq_reader` |
+| Call log | `llm_calls.visitor_id` matches the caller |
+
+For the chat tools, `run_tool` sets `app.visitor_id` for the length of one transaction, and the policies on `invoices` and `line_items` read it. The model never chooses it. The app's own database user owns the tables, so row-level security does not apply to it: its queries must filter.
+
+A visitor ID is a secret the browser holds, not an account. Clearing the browser's storage loses access to the uploads.
+
 ## Folders
 
 ```
@@ -52,7 +66,7 @@ data/
 ## Uploading an invoice
 
 1. Check the file's real type (PDF, JPEG or PNG), its size (10 MB) and its page count (5).
-2. Hash the bytes with SHA-256. If the hash is already saved, return that invoice. **No LLM call.**
+2. Hash the bytes with SHA-256. If this visitor can already see that hash, return that invoice. **No LLM call.**
 3. If the PDF contains usable text, extract it locally. Otherwise render the pages as images and shrink them.
 4. Send the text or images to the LLM with a JSON schema.
 5. Validate the reply with Pydantic.
@@ -98,7 +112,9 @@ Reference: https://ai-sdk.dev/docs/ai-sdk-ui/stream-protocol
 | Column | Type | Notes |
 |---|---|---|
 | id | uuid | primary key |
-| file_sha256 | text | unique, prevents paying twice for one file |
+| visitor_id | uuid | who uploaded it. Null only on rows from before visitors |
+| is_demo | boolean | visible to everyone |
+| file_sha256 | text | unique per visitor, prevents paying twice for one file |
 | vendor, invoice_number | text | |
 | invoice_date | date | |
 | currency | char(3) | usually `INR` |
@@ -110,7 +126,7 @@ Reference: https://ai-sdk.dev/docs/ai-sdk-ui/stream-protocol
 
 **line_items:** id, invoice_id (deleted with the invoice), position, description, quantity, unit_price, amount
 
-**llm_calls:** id, created_at, purpose (`extract`, `chat` or `eval`), invoice_id, model, prompt_version, input_tokens, output_tokens, cached_tokens, cost_usd, list_price_usd, latency_ms, status, error. It never stores prompt or invoice text.
+**llm_calls:** id, created_at, visitor_id, purpose (`extract`, `chat` or `eval`), invoice_id, model, prompt_version, input_tokens, output_tokens, cached_tokens, cost_usd, list_price_usd, latency_ms, status, error. It never stores prompt or invoice text.
 
 Field meanings:
 - **subtotal** is the taxable value after discounts.

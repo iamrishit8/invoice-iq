@@ -119,3 +119,9 @@ Each entry says what we chose, why, and what we gave up. Newest at the bottom. D
 
 **Why:** the 50 requests are shared by visitors, accuracy runs and development. `DAILY_REQUEST_LIMIT` (40) caps what uploads and chat use, counted from `llm_calls`, so a restart does not reset it.
 **Gave up:** exactness. It cannot see requests made outside this database, and requests arriving together can overshoot by a few. OpenRouter's own limit is still the hard stop.
+
+### D-20: A random visitor ID in the browser, not user accounts
+*Accepted, 31 Dec 2026*
+
+**Why:** strangers must not see each other's invoices, and a sign-up form would stop most people trying the app. The browser makes a UUID and every query filters on it. The chat tools also have row-level security, so a query that forgot its filter would still return nothing of anyone else's.
+**Gave up:** access from a second device, and recovery after clearing the browser. Anyone who obtains a visitor ID can read that visitor's uploads.

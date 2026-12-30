@@ -11,7 +11,7 @@ from fastapi.responses import JSONResponse, StreamingResponse
 from psycopg_pool import AsyncConnectionPool
 
 from app import calls, invoices
-from app.access import HEADER, RequireAccessCode
+from app.access import HEADER, VISITOR_HEADER, IdentifyCaller
 from app.chat import ChatRequest, run_chat
 from app.config import Settings, get_settings
 from app.db import create_pool, record_call
@@ -52,12 +52,12 @@ def create_app(settings: Settings | None = None, llm: LLMClient | None = None) -
     # The last one added runs first. CORS has to wrap the access check, or the browser
     # could not read the 401 and would report a network error.
     app.add_middleware(LimitBodySize)
-    app.add_middleware(RequireAccessCode, code=access_code)
+    app.add_middleware(IdentifyCaller, code=access_code)
     app.add_middleware(
         CORSMiddleware,
         allow_origins=[config.frontend_origin],
         allow_methods=["GET", "POST", "PATCH"],
-        allow_headers=["Content-Type", HEADER],
+        allow_headers=["Content-Type", HEADER, VISITOR_HEADER],
     )
 
     @app.exception_handler(BadFile)
@@ -76,22 +76,30 @@ def create_app(settings: Settings | None = None, llm: LLMClient | None = None) -
     def get_pool(request: Request) -> AsyncConnectionPool:
         return request.app.state.pool
 
+    def get_visitor(request: Request) -> UUID:
+        return request.state.visitor_id
+
     Pool = Annotated[AsyncConnectionPool, Depends(get_pool)]
+    Visitor = Annotated[UUID, Depends(get_visitor)]
 
     @app.get("/calls")
     async def list_calls(
-        request: Request, pool: Pool, limit: Annotated[int, Query(ge=1, le=200)] = 100
+        request: Request,
+        pool: Pool,
+        visitor: Visitor,
+        limit: Annotated[int, Query(ge=1, le=200)] = 100,
     ) -> calls.CallLog:
         quota = await request.app.state.llm.daily_quota()
-        return calls.CallLog(calls=await calls.list_calls(pool, limit), quota=quota)
+        return calls.CallLog(calls=await calls.list_calls(pool, limit, visitor), quota=quota)
 
     @app.post("/chat")
-    async def chat(body: ChatRequest, request: Request) -> StreamingResponse:
+    async def chat(body: ChatRequest, request: Request, visitor: Visitor) -> StreamingResponse:
         events = run_chat(
             request.app.state.llm,
             request.app.state.readonly_pool,
             body.history(),
             dt.datetime.now(TIMEZONE).date(),
+            visitor,
         )
         return StreamingResponse(
             ui_message_stream(events), media_type="text/event-stream", headers=HEADERS
@@ -99,11 +107,11 @@ def create_app(settings: Settings | None = None, llm: LLMClient | None = None) -
 
     @app.post("/invoices", status_code=201)
     async def upload_invoice(
-        file: UploadFile, request: Request, response: Response, pool: Pool
+        file: UploadFile, request: Request, response: Response, pool: Pool, visitor: Visitor
     ) -> invoices.InvoiceOut:
         # One byte over the limit is enough to know it is too large.
         data = await file.read(MAX_BYTES + 1)
-        invoice, created = await invoices.process_upload(pool, request.app.state.llm, data)
+        invoice, created = await invoices.process_upload(pool, request.app.state.llm, data, visitor)
         if not created:
             response.status_code = 200
         return invoice
@@ -111,23 +119,24 @@ def create_app(settings: Settings | None = None, llm: LLMClient | None = None) -
     @app.get("/invoices")
     async def list_invoices(
         pool: Pool,
+        visitor: Visitor,
         status: Literal["ok", "needs_review", "reviewed"] | None = None,
         limit: Annotated[int, Query(ge=1, le=200)] = 50,
     ) -> list[invoices.InvoiceSummary]:
-        return await invoices.list_invoices(pool, status, limit)
+        return await invoices.list_invoices(pool, visitor, status, limit)
 
     @app.get("/invoices/{invoice_id}")
-    async def get_invoice(invoice_id: UUID, pool: Pool) -> invoices.InvoiceOut:
-        invoice = await invoices.get_invoice(pool, invoice_id)
+    async def get_invoice(invoice_id: UUID, pool: Pool, visitor: Visitor) -> invoices.InvoiceOut:
+        invoice = await invoices.get_invoice(pool, invoice_id, visitor)
         if invoice is None:
             raise HTTPException(404, "Invoice not found.")
         return invoice
 
     @app.patch("/invoices/{invoice_id}")
     async def update_invoice(
-        invoice_id: UUID, update: invoices.InvoiceUpdate, pool: Pool
+        invoice_id: UUID, update: invoices.InvoiceUpdate, pool: Pool, visitor: Visitor
     ) -> invoices.InvoiceOut:
-        invoice = await invoices.update_invoice(pool, invoice_id, update)
+        invoice = await invoices.update_invoice(pool, invoice_id, update, visitor)
         if invoice is None:
             raise HTTPException(404, "Invoice not found.")
         return invoice

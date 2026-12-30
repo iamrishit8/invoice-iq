@@ -10,7 +10,7 @@ from app.db import CallRecord, create_pool, record_call
 from app.limits import MAX_BODY_BYTES, check_daily_limit
 from app.llm import ModelInfo, QuotaExhausted
 from app.main import create_app
-from tests.conftest import ACCESS_CODE
+from tests.conftest import HEADERS
 from tests.fakes import FakeAPI, client, reply
 
 
@@ -55,7 +55,7 @@ def test_an_oversized_body_is_refused(settings: Settings) -> None:
     with TestClient(create_app(settings, llm)) as api:
         response = api.post(
             "/invoices",
-            headers={"X-Access-Code": ACCESS_CODE},
+            headers=HEADERS,
             files={"file": ("big.pdf", b"%PDF-" + bytes(MAX_BODY_BYTES))},
         )
 

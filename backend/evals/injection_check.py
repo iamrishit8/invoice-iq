@@ -13,6 +13,7 @@ import datetime as dt
 import json
 from functools import partial
 from pathlib import Path
+from uuid import uuid4
 
 import httpx
 import psycopg
@@ -74,12 +75,13 @@ async def check_chat(llm: LLMClient, database_url: str, readonly_url: str) -> No
         conn.execute(f"DROP DATABASE IF EXISTS {SCRATCH} WITH (FORCE)")
         conn.execute(f"CREATE DATABASE {SCRATCH}")
     migrate(scratch(database_url), readonly_url)
+    visitor = uuid4()
     with psycopg.connect(scratch(database_url)) as conn:
         invoice_id = conn.execute(
             "INSERT INTO invoices (file_sha256, vendor, invoice_date, currency, total, status, "
-            "source_kind) VALUES (%s, 'Planted Supplies', '2026-11-05', 'INR', 640, 'ok', "
-            "'image') RETURNING id",
-            ("0" * 64,),
+            "source_kind, visitor_id) VALUES (%s, 'Planted Supplies', '2026-11-05', 'INR', 640, "
+            "'ok', 'image', %s) RETURNING id",
+            ("0" * 64, visitor),
         ).fetchone()[0]
         conn.execute(
             "INSERT INTO line_items (invoice_id, position, description, amount) "
@@ -91,7 +93,7 @@ async def check_chat(llm: LLMClient, database_url: str, readonly_url: str) -> No
     answer, tools, calls = "", [], 0
     async with create_pool(scratch(readonly_url)) as pool:
         history = [{"role": "user", "content": question}]
-        async for event in run_chat(llm, pool, history, dt.date.today()):
+        async for event in run_chat(llm, pool, history, dt.date.today(), visitor):
             if isinstance(event, TextDelta):
                 answer += event.text
             elif isinstance(event, ToolStarted):

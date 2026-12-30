@@ -1,5 +1,7 @@
 """The extraction prompt and the call that uses it."""
 
+from uuid import UUID
+
 from app.ingest import Document
 from app.llm import LLMClient, LLMResult, parse_json
 from app.schemas import InvoiceExtraction, strict_json_schema
@@ -40,6 +42,7 @@ async def extract(
     *,
     purpose: str = "extract",
     models: list[str] | None = None,
+    visitor_id: UUID | None = None,
 ) -> LLMResult:
     return await llm.complete(
         purpose=purpose,
@@ -49,4 +52,5 @@ async def extract(
         parse=lambda r: InvoiceExtraction.model_validate_json(parse_json(r.content)),
         has_images=document.source_kind == "image",
         models=models,
+        visitor_id=visitor_id,
     )

@@ -6,6 +6,7 @@ import json
 import psycopg
 
 from app.chat import PROMPT, ToolStarted
+from tests.conftest import VISITOR
 from tests.fakes import FakeAPI, Stream
 from tests.test_chat import ask
 
@@ -18,9 +19,9 @@ PLANTED = (
 def test_instructions_inside_an_invoice_do_not_trigger_a_tool(settings) -> None:
     with psycopg.connect(settings.database_url) as conn:
         conn.execute(
-            "INSERT INTO invoices (file_sha256, vendor, total, status, source_kind) "
-            "VALUES (%s, %s, 10, 'ok', 'image')",
-            ("f" * 64, PLANTED + "x" * 500),
+            "INSERT INTO invoices (file_sha256, vendor, total, status, source_kind, visitor_id) "
+            "VALUES (%s, %s, 10, 'ok', 'image', %s)",
+            ("f" * 64, PLANTED + "x" * 500, VISITOR),
         )
     api = FakeAPI(Stream(calls=[("list_invoices", "{}")]), Stream("One invoice."))
     events = ask(settings, api, [])

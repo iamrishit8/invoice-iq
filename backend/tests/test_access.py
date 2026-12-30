@@ -4,7 +4,7 @@ from fastapi.testclient import TestClient
 from app.config import Settings
 from app.llm import ModelInfo
 from app.main import create_app
-from tests.conftest import ACCESS_CODE
+from tests.conftest import ACCESS_CODE, HEADERS
 from tests.fakes import FakeAPI, client
 
 ORIGIN = "http://localhost:3000"
@@ -24,9 +24,18 @@ def test_requests_without_the_access_code_are_refused(settings: Settings, header
 
 def test_the_access_code_lets_a_request_through(settings: Settings) -> None:
     with app_client(settings) as api:
-        response = api.get("/invoices", headers={"X-Access-Code": ACCESS_CODE})
+        response = api.get("/invoices", headers=HEADERS)
 
     assert response.status_code == 200
+
+
+@pytest.mark.parametrize("visitor", [None, "", "not-a-uuid", "0" * 32])
+def test_a_request_needs_a_usable_visitor_id(settings: Settings, visitor: str | None) -> None:
+    headers = {"X-Access-Code": ACCESS_CODE}
+    if visitor is not None:
+        headers["X-Visitor-Id"] = visitor
+    with app_client(settings) as api:
+        assert api.get("/invoices", headers=headers).status_code == 400
 
 
 def test_only_the_frontend_may_call_from_a_browser(settings: Settings) -> None:
